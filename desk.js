@@ -13,6 +13,43 @@ function paint(ctx,page){
   for(const stroke of page.ink) trace(ctx,stroke)
 }
 
+// Paint a read-only board at the same coordinates as its editable cards.
+function previewPage(canvas,doc,index){
+  const ctx=canvas.getContext('2d')
+  paint(ctx,doc.pages[index])
+  for(const card of doc.cards||[]){
+    const source=card.ref&&records.find(d=>d.id===card.ref&&!d.deleted)
+    const kind=source&&kindOf(source)
+    ctx.save()
+    ctx.translate(card.x,card.y)
+    ctx.fillStyle=({scan:'#e2f3ec',memo:'#fde8db',note:'#e4edff'})[kind]||'#fff1bd'
+    ctx.fillRect(0,0,264,166)
+    ctx.beginPath();ctx.rect(12,8,240,149);ctx.clip()
+    ctx.fillStyle='#171819'
+    ctx.font='bold 15px sans-serif'
+    ctx.fillText(card.ref?(source?names[kind]:'削除済み'):'付箋',12,28)
+    ctx.font='bold 18px sans-serif'
+    if(source)ctx.fillText(source.title,12,57)
+    if(source?.pages){
+      const mini=document.createElement('canvas')
+      mini.width=400;mini.height=248
+      paint(mini.getContext('2d'),source.pages[0])
+      ctx.drawImage(mini,65,67,134,83)
+    }else{
+      let y=source?84:56,line=''
+      ctx.font='17px sans-serif'
+      for(const ch of (source?.body||card.text||'')+'\n'){
+        if(ch==='\n'||ctx.measureText(line+ch).width>240){
+          ctx.fillText(line,12,y);line='';y+=25
+          if(y>156)break
+        }
+        if(ch!=='\n')line+=ch
+      }
+    }
+    ctx.restore()
+  }
+}
+
 function trace(ctx,{color,width,points}){
   ctx.beginPath()
   ctx.strokeStyle=color
@@ -143,7 +180,7 @@ function makeDesk(){
   // Links store only ids. Opening a board resolves the current library contents.
   function renderCard(card){
     const linked=!!card.ref
-    const source=linked && records.find(d=>d.id===card.ref)
+    const source=linked && records.find(d=>!d.deleted&&d.id===card.ref)
     const el=element('div','')
     el.className='slip'+(linked?' ref '+kindOf(source||{}):'')
     const top=element('div','')
@@ -257,7 +294,7 @@ function makeDesk(){
       $('pagebar').hidden=board
       $('source').replaceChildren()
       if(board){
-        for(const src of records.filter(d=>kindOf(d)!=='board')){
+        for(const src of records.filter(d=>!d.deleted&&kindOf(d)!=='board')){
           $('source').add(new Option(names[kindOf(src)]+'　'+src.title,src.id))
         }
         $('attach').disabled=!$('source').length

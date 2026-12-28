@@ -34,3 +34,9 @@ test('消しゴムは点の間を通っても線を消す',()=>{
  assert.ok(!touching([[0,0],[100,0]],[150,0]))
  assert.ok(touching([[5,5]],[6,7]))
 })
+
+test('読みと複数の語で横断検索',()=>{
+ assert.ok(matches({title:'カメラ',body:'設定の記録'},'かめら 記録'))
+ assert.ok(!matches({title:'カメラ',body:'設定の記録'},'かめら 旅行'))
+ assert.ok(matches({topic:'写真術',thought:'光の向き'},'写真 光'))
+})

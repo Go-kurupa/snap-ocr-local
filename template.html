@@ -7,122 +7,123 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; script-src 'sha256-SCRIPT_HASH' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>スナップOCR｜端末内で使える単独版</title>
 <style>
-:root{--ink:#172b25;--green:#145549;--desk:#e5eee8;--line:#d3dfd8;--gray:#495d55;--leaf:#becfc2;--paper:#fffef9;--milk:#eeeade;--pine:#2a6557;--orange:#ef693d;--serif:"Yu Mincho","Noto Serif CJK JP",serif}
 *{box-sizing:border-box}
-body{margin:0;background:#fdfcf9;color:var(--ink);font:16px/1.75 system-ui,sans-serif;letter-spacing:.02em;font-feature-settings:"palt";font-variant-numeric:tabular-nums}
-main{max-width:1056px;width:92%;margin:auto}
-h1,h2,h3,p{margin:0}
-h1{font:600 clamp(36px,5vw,58px)/1.4 var(--serif)}
-h2{font-size:21px;font-weight:600}
-header,.brand,.line,.actions,.row{display:flex;align-items:center;gap:12px}
-header,.line,.row{justify-content:space-between}
-header{padding:20px 0;border-bottom:1px solid var(--line)}
-.brand{font:700 22px var(--serif);color:var(--green)}
-button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:white;padding:8px 12px;min-width:0}
-button{cursor:pointer}button:hover{border-color:var(--green)}
-button:disabled{cursor:wait;opacity:.55}
-:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.primary{background:var(--green);color:white;padding:12px 24px;font-weight:600}
-.plain{background:none;color:var(--green);border:none;text-decoration:underline;text-underline-offset:4px}
-#home{display:grid;grid-template-columns:1.15fr 1fr;gap:4%;align-items:center;padding:32px 0}
-#home p{max-width:28em;margin:16px 0 24px;line-height:1.95}
-.still{width:100%;height:auto;color:var(--ink)}
-small,footer,.muted{color:var(--gray);font-size:14px}
-#archive{border-top:1px solid var(--line);padding:24px 0 40px}
-#archive .line{padding-bottom:16px}
-input,select,textarea{width:100%}
-#find{max-width:26em}
-.row{width:100%;text-align:left;background:none;border:0;border-radius:0;padding:16px 8px;border-bottom:1px solid var(--line)}
-.row:hover{background:var(--desk)}
-.copy{flex:1;min-width:0;overflow-wrap:anywhere}
-.copy b,.copy small{display:block}
-mark{background:#ffe1b6;color:var(--ink)}
-#editor{padding:24px 0}
-#editor .line{margin-bottom:16px}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}
-.photo{background:var(--desk);border-radius:8px;padding:24px;display:grid;place-items:center}
-#preview{display:block;max-width:100%;max-height:450px}
-form{display:grid;gap:12px}#details>*{min-width:0}#details{grid-template-columns:minmax(0,1fr)}
-label{font-size:14px;color:var(--gray);display:block}
-label :is(input,select,textarea){margin-top:4px;font-size:16px;color:var(--ink)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-textarea{resize:vertical;display:block;line-height:1.65}
-#remove{margin-left:auto;color:#8e3724}
-#state:not(:empty){padding:12px 0;color:var(--green);font-size:15px}
-.actions{flex-wrap:wrap}
-#empty{padding:28px 0;color:var(--gray)}
-footer{padding:20px 0 36px;border-top:1px solid var(--line)}
+:root{--ink:#17181a;--green:var(--ink);--gray:#5b5e64;--desk:#f3f3f2;--line:#e5e5e3;--leaf:#d7d7d4;--paper:#fff;--mark:#ffe14d;--soft:#fff1a6;--warn:#b3261e;color-scheme:light}
+:root[data-theme=dark]{--ink:#f4f4f2;--gray:#bdc0c6;--desk:#242528;--line:#38393d;--leaf:#595b62;--paper:#17181a;--warn:#ffb1a9;color-scheme:dark}
 [hidden]{display:none!important}
-@media(max-width:720px){
- #home{display:flex;flex-direction:column-reverse;align-items:start;padding:20px 0 28px}
- .still{max-width:270px;align-self:center}
- header{padding:16px 0}.brand{font-size:18px;gap:8px}
- h2{font-size:19px}
- #home p{font-size:15px;margin:12px 0 16px}
- .split{grid-template-columns:1fr;gap:16px}.photo{padding:12px}#preview{max-height:270px}
- .pair{grid-template-columns:1fr}
- #archive .line{align-items:stretch;flex-direction:column}
- .row{gap:8px;font-size:14px;flex-wrap:wrap;padding:12px 4px}
- .primary{padding:12px 16px}.actions{gap:8px}
- #find{max-width:none}header small{font-size:12px}
-}
-
-header{padding:16px 0}
-#home{display:flex;justify-content:space-between;gap:16px;padding:28px 0}
-#home h1{font-size:34px}
-#home .still{width:238px}
-#home p{margin:8px 0 16px;max-width:none;font-size:15px}
-#home.compact .still,#home.compact h1,#home.compact p{display:none}
-#home.compact{padding:16px 0}
-#home button,.tool{display:inline-flex;align-items:center;gap:8px;font-weight:550}
-#home .actions{gap:8px}
-#home button{padding:8px 12px}
-#home .plain{font-size:14px;padding:8px}
-button svg{width:19px;height:19px;flex:none}
-#archive{padding-top:20px}
-#archive .line{padding-bottom:12px}
-select{cursor:pointer}
-#filters,.tools,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#filters{border-bottom:1px solid var(--line);padding-bottom:12px}
-#filters select,.tools select,.bar select{width:auto;max-width:100%}
-#filters button,#filters select,.tools button,.tools select,.bar button{font-size:16px;padding:8px;min-height:40px}
-#filters button:not([aria-pressed=true]),.fav{border-color:transparent;background:transparent}
-#filters button:hover,.fav:hover{background:var(--desk)}
-button[aria-pressed=true]{background:var(--desk);color:var(--green);border-color:var(--leaf);font-weight:600}
-#category{margin-left:auto}
-.record{display:flex;align-items:center;border-bottom:1px solid var(--line)}
-.record:hover{background:var(--desk)}
-.row{border:0;display:grid;grid-template-columns:40px minmax(0,1fr) 95px 100px;gap:16px}
-.row .type{display:grid;place-items:center;width:40px;height:44px;background:var(--desk);color:var(--green);border-radius:5px}
-.row .memo{background:#faeed9;color:#7b4d19}
-.row .note{background:#dce9f4;color:#25496b}
-.row .board{background:#f8e1d5;color:#983c26}
-.row small,.row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fav{font-size:23px;color:var(--green);padding:8px}
-.fav.on{color:#ac550f}
-#editor .line{margin-bottom:12px}
-#editor h2{font:700 24px var(--serif)}
-#fields{display:block}
-#details{display:grid;gap:12px;min-width:0}
-#details .pair{grid-template-columns:minmax(0,1fr) minmax(132px,24%)}
-#savebar{padding:16px 0 0}
+body,h1,h2,h3,p{margin:0}
+body{font:16px/1.6 system-ui,"Noto Sans JP",sans-serif;font-feature-settings:"palt" 1;color:var(--ink);background:var(--paper);overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:8px 12px;min-width:0}
+input,select,textarea{width:100%;font-size:16px}
+button{cursor:pointer;font-weight:500}
+button:hover:not(:disabled),button[aria-pressed=true]{background:var(--desk)}
+button:disabled{cursor:default;opacity:.54}
+button.primary,button.primary:hover{background:var(--ink);color:var(--paper);font-weight:700;border:none}
+button svg,.search svg{width:20px;height:20px;flex:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#home{display:flex;height:100dvh}
+#rail,.foot,#places,.panel,#fields,#details,label{display:flex;flex-direction:column;gap:4px}
+#rail{padding:24px 12px 12px;background:var(--desk);flex:0 0 212px;overflow:auto;gap:0}
+#rail button{display:flex;align-items:center;gap:12px;white-space:nowrap;background:none;border:0;text-align:left;font-size:.95rem;min-height:40px}
+#rail button:hover{background:var(--line)}
+#rail button[aria-current]{font-weight:700;background:var(--paper)}
+#rail small{margin-left:auto;font-size:13px;color:var(--gray)}
+#rail #brand{margin:0 0 24px 8px;padding:0 4px;font-weight:700;font-size:1.4rem;line-height:1.2;min-height:0;letter-spacing:.02em}
+#brand span{position:relative;isolation:isolate}
+#brand span:before{content:"";position:absolute;left:-4px;right:-4px;bottom:1px;height:11px;background:var(--mark);z-index:-1}
+[data-theme=dark] #brand span:before{height:4px;bottom:-4px}
+#rail #memo{background:var(--ink);color:var(--paper);font-weight:700;min-height:44px;margin-bottom:16px;font-size:1rem}
+.foot{margin-top:auto;padding-top:24px}
+#archive{display:grid;flex:1;grid-template-columns:clamp(340px,34%,452px) minmax(0,1fr);min-width:0}
+#library,#detail{overflow:auto;min-width:0;min-height:0;overscroll-behavior:contain}
+#library{border-right:1px solid var(--line)}
+#searchbar,.actions,.line,#context,.pair,.tools,.bar{display:flex;align-items:center;gap:8px}
+.actions,.tools,.bar{flex-wrap:wrap}
+.line{justify-content:space-between}
+#searchbar,#detailTools{position:sticky;top:0;background:var(--paper);padding:16px 8px 8px 20px;gap:4px;z-index:2}
+.search{position:relative;flex:1;min-width:0}
+.search svg{position:absolute;left:12px;top:14px;color:var(--gray)}
+#find{border:none;background:var(--desk);padding-left:44px;height:48px;border-radius:14px}
+#searchbar button{display:grid;place-items:center;border:0;width:36px;height:48px;padding:0}
+#context{flex-wrap:wrap;padding:8px 20px;color:var(--gray);font-size:14px}
+#context button{margin-left:auto}
+.panel{gap:12px;padding:12px 20px 20px;border-bottom:1px solid var(--line)}
+.panel button,#context button,#detail button:not(.primary,.openPhoto){border:0;font-size:14px}
+#others button{text-align:left}
+#filters button{background:var(--desk)}
+#filters [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pair>*{flex:1;min-width:0}
+label,.meta,.summary,.muted,#empty{color:var(--gray);font-size:14px}
+label input,label textarea,label select{color:var(--ink)}
+#empty{padding:16px 20px}#more{margin:12px 20px}
+#list h3{padding:16px 20px 4px;font-size:14px}
+.row{display:flex;gap:16px;padding:12px 20px;border:0;border-radius:0;width:100%;text-align:left;min-width:0;align-items:start;font-weight:400}
+.row+.row{border-top:1px solid var(--line)}
+.row[aria-current]{background:var(--desk)}
+.row img{width:68px;height:84px;border-radius:6px;object-fit:cover;border:1px solid var(--line)}
+.copy{display:grid;gap:4px;min-width:0;flex:1}
+.summary,.copy b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.55;white-space:pre-line}
+.copy small{font-size:13px;color:var(--gray)}
+#list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));padding:12px;gap:8px}
+.grid .row{flex-direction:column-reverse;justify-content:flex-end;border:1px solid var(--line);padding:8px;border-radius:8px;gap:8px}
+.grid .row img{width:100%;height:128px;object-fit:contain}
+mark{background:var(--soft);color:#17181a}
+#detail{padding:0 40px;container-type:inline-size}
+#welcome{height:100%;display:grid;place-items:center;color:var(--gray);text-align:center}
+#welcome button{margin-top:12px;text-decoration:underline;text-underline-offset:4px}
+#detailTools{justify-content:flex-end;padding-inline:0;margin-inline:-8px}
+#return{display:none}#think{margin-right:auto}
+#docTitle{font-size:1.4rem;line-height:1.5;margin:16px 0 4px}
+#reading{padding-bottom:80px;max-width:68rem}
+#bodyArea{margin:24px 0;display:flow-root}
+#passage,#myNote,#readBody{white-space:pre-wrap;font-size:1.05rem;line-height:1.95;max-width:38em}
+#reading.read #passage{font:1.2rem/2.1 "Noto Serif CJK JP",serif}
+#image button{padding:0;border:0;display:block;background:none}
+#image img,#readPages img{display:block;max-width:100%;max-height:340px;object-fit:contain;border-radius:8px;margin-bottom:20px}
+@container(min-width:680px){#image{float:right;max-width:232px;margin-left:40px}}
+#thoughts,#connections{padding:20px 0;border-top:1px solid var(--line)}
+#thoughts h3,#connections h3{font-size:16px;margin-bottom:12px}
+#comment,.stack{display:grid;gap:12px}
+#connections:empty{display:none}
+#connections button{display:block;text-align:left}
+#editor{max-width:1104px;margin:0 auto;padding:16px 24px 48px}
+#editor .line{margin:0 0 16px}
+#fields,#details{gap:16px;min-width:0}
+#title{font-weight:600;font-size:18px}
+#body{font-size:17px;line-height:1.9}
+textarea{resize:vertical}
+#editLayout.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+#editLayout:not(.scan) #badge{display:none}
+#editLayout:is(.memo,.article){max-width:740px;margin:auto}
+#editLayout:is(.board,.note) #words{order:3}
+#editLayout:is(.board,.note) #body{height:68px}
+#editLayout:is(.board,.note) #topics{display:none}
+#preview{max-width:100%;max-height:72vh}
+#remove,#trashEntry{color:var(--warn)}
 #save{margin-left:auto}
-#remove{margin:0}
-#body{background:#fff;line-height:1.9}
-#editLayout.memo{max-width:780px;margin:auto}
-#editLayout.memo textarea{padding:20px;min-height:36vh;font-size:17px}
-#editLayout:is(.note,.board) #details{gap:8px}
-#editLayout:is(.note,.board) #body{height:48px}
-#editLayout:is(.note,.board) #words{order:3}
+#state:not(:empty){padding:12px 20px;background:var(--desk);color:var(--ink)}
+#state:not(:empty)+#home{height:calc(100dvh - 52px)}
+.tools select{width:auto}
+#desk{min-width:0}
+#desk .tools,#pagebar{gap:8px}
+#shelf{margin-bottom:12px}
+#shelf select{flex:1;min-width:10em}
+dialog{max-width:min(94vw,760px);max-height:86vh;border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:var(--desk)}
+dialog p,dialog label{margin:12px 0}
+#reader img{max-height:62vh}
+#desk canvas{width:1000px;height:620px}
+#desk .slip,#desk .slip button,#desk .slip textarea{color:#17181a;color-scheme:light}
+#sheet{color-scheme:light}
 .tools{padding:4px 0 12px}
 .tools button,.tools select{background:white}
 .tools button[aria-pressed=true]{background:var(--desk)}
 .tools button:disabled{opacity:.4;cursor:default}
-#color{width:68px;min-height:40px;font-weight:bold}canvas{width:1000px;height:620px}
+#color{width:68px;min-height:40px;font-weight:bold}
 #toolsRight{margin-left:auto}
 #shelf{margin-bottom:12px}
 #shelf select{flex:1;min-width:12em}
-#viewport{overflow:auto;border:1px solid var(--leaf);border-radius:6px;background:var(--desk);max-height:68vh;overscroll-behavior:contain}
+#viewport{color-scheme:light;overflow:auto;border:1px solid var(--leaf);border-radius:6px;background:var(--desk);max-height:68vh;overscroll-behavior:contain}
 #surface{position:relative;margin:auto;overflow:hidden}
 #sheet{width:1000px;height:620px;position:absolute;inset:0;transform-origin:0 0;background:white}
 canvas{display:block;touch-action:none;cursor:crosshair}
@@ -139,104 +140,109 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 .peek b,.peek span{display:block;white-space:pre;overflow:hidden;text-overflow:ellipsis}
 .peek b{margin:0 0 4px}
 .slip .peek{overflow:hidden;align-content:start}
-.peek canvas{width:120px;height:auto;pointer-events:none;margin:auto}
+#desk .peek canvas{width:120px;height:auto;pointer-events:none;margin:auto}
 .overview canvas{cursor:default;touch-action:auto}
 .overview .grip{cursor:default}
-#editor .line .actions{margin-left:auto}
-#editor #quickSave{padding:8px 16px}
-@media(max-width:620px){#editor #quickSave{padding:8px 12px}#editor .line{gap:4px}#editor h2{font-size:18px}}
-#pagebar{justify-content:center;padding-top:8px}
-#pagebar button{font-size:14px}
-dialog{max-width:min(92vw,720px);max-height:84vh;border:1px solid var(--leaf);border-radius:8px;padding:24px;color:var(--ink)}
-dialog::backdrop{background:#e5eee8bf}
-dialog p{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
-dialog img{display:block;max-width:100%;max-height:46vh;margin:auto}
-#more{display:block;margin:16px auto}
-#editLayout:not(.scan) #badge{display:none}
-@media(max-width:850px){
- #home .still{display:none}#home{display:block}
- #filters{gap:4px}#category{margin-left:0}
- .row{grid-template-columns:34px minmax(0,1fr) 80px;gap:8px}
- .row .type{width:32px}.row time{display:none}
+
+#desk .tools select,#desk .tools button,#pagebar button{font-size:16px;background:var(--paper);color:var(--ink)}
+#desk .tools button[aria-pressed=true]{background:var(--desk)}
+#viewport{max-width:100%}#desk .slip .grip{font-size:14px}
+#detail #image canvas{max-width:100%;height:auto;cursor:pointer}
+@media(min-width:861px) and (max-width:1180px){
+ #rail{flex-basis:72px;align-items:center}
+ #rail #brand{margin:0 0 24px;font-size:15px}
+ #rail button:not(#brand){flex-direction:column;gap:4px;justify-content:center;padding:4px;font-size:11px;white-space:normal;text-align:center;min-height:52px;width:48px}
+ #rail :is(small,#memo span){display:none}
+ #rail #memo{min-height:44px}
 }
-@media(max-width:620px){
- #home h1{font-size:26px}#home .actions{display:grid;grid-template-columns:1fr 1fr}
- #home button{padding:12px 4px;justify-content:center;font-size:14px;gap:4px}
- #home .plain{grid-column:span 2}
- #filters button,#filters select,.tools button,.tools select{font-size:16px;padding:8px}
- #filters select{flex:auto}
- .row{grid-template-columns:34px minmax(0,1fr)}.row .category{display:none}
- #details .pair{grid-template-columns:minmax(0,1fr) 100px;gap:8px}
- #editor h2{font-size:20px}
- #toolsRight{margin:0}
- .tools{gap:4px}
- #editLayout.memo textarea{padding:12px}
- #title,#group{padding:8px}
+@media(max-width:860px){
+ #home{flex-direction:column}
+ #rail,#places,.foot{flex-direction:row;align-items:center;gap:4px}
+ #rail{flex:0 0 auto;background:var(--paper);padding:8px 8px 8px 16px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+ #rail #brand{margin:0 12px 0 4px;font-size:18px}
+ #rail button{padding:0 8px}
+ .foot{padding:0;margin:0}
+ #places svg,#places small{display:none}
+ #rail button[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+ #rail #memo{position:fixed;right:16px;bottom:16px;border-radius:14px;min-height:52px;padding:0 20px;z-index:3;margin:0}
+ #archive{display:block;min-height:0}
+ #library,#detail{height:100%;padding-bottom:84px}
+ #library{border:none}
+ #detail{padding-inline:20px}
+ #return{display:block}
+ #home:not(.selected) #detail,#home.selected #library,#home.selected #memo{display:none}
+ #editor{padding:12px}
+ #editLayout.scan{grid-template-columns:1fr}
+ #preview{max-height:32vh}
+ #heading{font-size:18px}
+ #editor .line button,#detailTools button{padding:8px}
+ #detailTools{gap:0}
  #shelf select{flex-basis:100%}
+ #details{gap:12px}
  #pagebar{gap:4px}
+ #pagebar button{padding:8px}
 }
-</style>
-</head>
-<body><main>
-<header><div class="brand"><svg width="32" height="32" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="m0 8 12-6 12 6-12 6zm0 5 3-1.5 9 4.5 9-4.5 3 1.5-12 6z"/><path fill="var(--orange)" stroke="none" d="m0 18 3-1.5 9 4.5 9-4.5 3 1.5-12 6z"/></svg>スナップOCR</div><small>端末内で処理</small></header>
+</style></head>
+<body>
 <p id="state" role="status"></p>
-<section id="home">
-<div>
-<h1>書類とノート</h1>
-<p>書類を読み取ったら、メモと一緒にホワイトボードに並べてみましょう。</p>
-<div class="actions">
-<button class="primary" id="pick">画像を選ぶ</button>
-<button id="memo">メモを書く</button>
-<button id="note">手書きノート</button>
-<button id="board">ホワイトボード</button>
-<button class="plain" id="sample">見本で試す</button>
+<main id="home">
+<nav id="rail" aria-label="ライブラリの棚">
+<button id="brand"><span>スナップ</span></button>
+<button id="memo" class="primary" aria-label="メモを書く"><span>メモを書く</span></button>
+<div id="places"></div>
+<div class="foot"><button id="pick">写真を選ぶ</button><button id="prefs">設定</button></div>
 <input hidden type="file" accept="image/jpeg,image/png,image/webp" id="file">
-</div></div>
-<svg class="still" viewBox="0 0 520 328" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-<defs>
- <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".83" fill="currentColor" stroke="none"/></pattern>
- <pattern id="engrave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m-1 1 2-2M0 5 5 0m-1 6 2-2" stroke-width="1"/></pattern>
- <g id="pin"><path d="M20 0v46a10 10 0 0 1-20 0V-6a7 7 0 0 1 14 0v47a4 4 0 0 1-8 0V9" stroke-width="3.5" stroke="var(--orange)"/></g>
- <g id="tip">
-  <path d="M0 2a9 9 0 0 1 18 0v178l-9 38-9-38z" fill="var(--paper)"/>
-  <path d="M0 12h18v168H0z" fill="var(--orange)"/><path d="M6 13v166M14 13v166m-11 0 4 3 5-3 4 3" stroke-width="1.2"/>
-  <path d="m6 205 3 13 3-13zM1 7h16" fill="currentColor"/>
- </g>
-</defs>
-<g transform="translate(72 87) rotate(-10 155 97)">
- <path d="M9 0h97l17 16h170q10 0 10 10v172q0 9-10 9H5q-8 0-8-10V10Q-3 0 9 0" fill="var(--pine)"/>
- <path d="M18 9h64" stroke="var(--paper)" stroke-width="3"/>
- <path d="M6 28h284v158H6z" fill="var(--paper)"/>
- <path d="M6 34h290v150H6z" fill="var(--leaf)"/>
- <path d="M-3 197 -14 51q-1-9 8-9h116l18 11h169q9 0 10 9l6 139q0 6-9 6H6q-8 0-9-10Z" fill="var(--pine)"/>
- <path d="M-2 197 -14 58l72-1 186 125 64 20H6Z" stroke="none" fill="url(#screen)" opacity=".64"/>
- <path d="M3 190h49m-48 6h35" stroke="var(--leaf)" stroke-width="1.3"/>
-</g>
-<g id="docArt">
- <g transform="translate(120 21) rotate(-5 108 135)">
-  <path d="M6 5h213v261H6z" fill="url(#engrave)" stroke="none"/>
-  <path d="M0 0h212v261H0z" fill="var(--paper)"/>
-  <path d="M128 24h59m-165 16h69m-69 6h38" stroke-width="1.7"/>
-  <path d="M48 79h116" stroke-width="7"/>
-  <path d="M24 105h161m-161 14h146m-146 14h93m-93 42h161m-161 14h144m-144 14h161m-161 14h94" stroke-width="2.4"/>
-  <path d="M25 149h147" stroke="var(--orange)" stroke-width="11" opacity=".65"/>
-  <path d="M24 147h165" stroke-width="2.4"/>
-  <use href="#pin" transform="translate(25 0) scale(.78)"/>
-  <path d="M166 228h21v15h-21zm7 0v15m6-15v8h8" stroke="var(--orange)"/>
- </g>
- <g transform="translate(326 154) rotate(-8)">
-  <path d="m36 51 85 100q18 11 22-8L55 36z" fill="var(--pine)" stroke-width="3"/>
-  <path d="M61 81 80 65l-11-13-19 15z" fill="var(--orange)"/>
-  <circle r="81" fill="var(--ink)"/><circle cy="-4" r="80" fill="var(--milk)"/>
-  <circle cy="-4" r="69" fill="var(--paper)" stroke-width="3"/>
-  <path d="M-46-36h74m-82 12h102m-98 49h90m-73 13h54" stroke-width="2.4"/>
-  <path d="M-53 7h106" stroke="var(--orange)" stroke-width="12" opacity=".64"/>
-  <text x="0" y="9" fill="var(--ink)" stroke="none" font-weight="700" font-size="29" letter-spacing="3" text-anchor="middle">搬入口</text>
- </g>
- <use href="#tip" transform="translate(66 82) rotate(-12) scale(.9)"/>
-</g>
-</svg>
+</nav>
+<div id="archive">
+<section id="library" aria-label="ライブラリ">
+<div id="searchbar">
+<label class="search"><input type="search" id="find" placeholder="すべてから探す" aria-label="すべてから探す" maxlength="150" spellcheck="false" autocomplete="off"></label>
+<button id="tune" aria-label="絞り込み" title="絞り込み"></button>
+<button id="menu" aria-label="そのほかの操作" title="そのほかの操作"></button>
+</div>
+<div id="filters" hidden class="panel">
+<div class="actions"><button id="stars">お気に入り</button><button id="grid">写真で見る</button><button id="clear">条件クリア</button></div>
+<div class="pair"><label>分類<select id="category"><option value="">すべて</option></select></label>
+<label>並び順<select id="order"><option value="new">新しい順</option><option value="old">古い順</option><option value="name">タイトル順</option></select></label></div>
+<label>本・テーマ<select id="byTopic"><option value="">すべて</option></select></label>
+<label>日付<input type="date" id="when"></label>
+<div class="actions"><button id="saveQuery">条件を保存</button><button id="clearQuery">保存した条件を削除</button></div>
+<select id="queries" aria-label="保存した条件"><option value="">保存した条件</option></select>
+</div>
+<div id="others" hidden class="panel">
+<button id="article">記事を貼り付ける</button>
+<button id="newNote">ノートを作る</button>
+<button id="newBoard">ボードを作る</button>
+<button id="bulk">まとめて選ぶ</button>
+<button id="trash">ゴミ箱</button>
+<button id="sample">見本の写真で試す</button>
+</div>
+<div id="context" class="actions"></div>
+<div id="batch" class="panel" hidden>
+<strong id="chosen"></strong><div class="actions"><button id="batchStar">お気に入りに追加</button><button id="batchTrash">ゴミ箱へ</button><button id="done">選択を終える</button></div>
+</div>
+<div id="list"></div>
+<button id="more" hidden>続きを表示</button>
+<p id="empty" hidden></p>
 </section>
+<section id="detail" aria-label="本文">
+<div id="welcome"><div><p>一覧から選ぶと、ここで読めます。</p><button id="demo">見本の写真で試す</button></div></div>
+<article id="reading" hidden>
+<div class="tools" id="detailTools">
+<button id="return">一覧へ</button><button id="think">考えを書く</button><button id="love">お気に入り</button>
+<button id="modify">編集</button><button id="moreDetail" aria-label="そのほか">•••</button>
+</div>
+<div class="actions" id="extra" hidden><button id="linkMemo">引用してメモを書く</button><button id="enlarge">読み返す</button><button id="trashEntry">ゴミ箱へ</button></div>
+<h1 id="docTitle"></h1>
+<p class="meta" id="meta"></p>
+<div id="bodyArea"><div id="image"></div><div id="passage"></div></div>
+<section id="thoughts"><h3>自分の考え</h3><p id="myNote"></p>
+<form id="comment" hidden><label>考えを書く<textarea id="thought" rows="4" maxlength="10000" required spellcheck="false"></textarea></label><div class="actions"><button class="primary">保存</button><button type="button" id="stopThought">キャンセル</button></div></form></section>
+<div id="connections"></div>
+</article></section></div></main>
+<dialog id="settings"><div class="line"><h2>設定</h2><button id="closeSettings">閉じる</button></div>
+<label>外観<select id="mode"><option value="system">端末に合わせる</option><option value="light">明るい表示</option><option value="dark">夜の表示</option></select></label>
+<p>写真の読み取りと保存はこのブラウザの中だけで行います。同期や自動バックアップはありません。大切な原本は別に保管してください。</p></dialog>
 <section id="editor" hidden>
 <div class="line"><h2 id="heading">読み取り内容の確認</h2><div class="actions"><button id="cancel">閉じる</button><button form="fields" id="quickSave" class="primary" hidden>保存</button></div></div>
 <form id="fields" autocomplete="off">
@@ -247,6 +253,7 @@ dialog img{display:block;max-width:100%;max-height:46vh;margin:auto}
 <label>タイトル<input id="title" maxlength="120" spellcheck="false"></label>
 <label>分類<select id="group"><option>未分類</option><option>仕事</option><option>本・資料</option><option>暮らし</option><option>その他</option></select></label>
 </div>
+<label id="topics">本・テーマ<input id="topic" list="topicsList" maxlength="100" placeholder="書名やテーマを入力"><datalist id="topicsList"></datalist></label>
 <div id="templates" class="bar" hidden>ひな形<button type="button" id="meeting">打ち合わせ</button><button type="button" id="tasks">やること</button></div>
 <label id="words"><span id="bodyLabel">本文</span><textarea id="body" rows="7" spellcheck="false" maxlength="50000"></textarea></label>
 <small id="badge">画像と照らし合わせ、読み間違いがあれば直してください。</small>
@@ -278,24 +285,6 @@ dialog img{display:block;max-width:100%;max-height:46vh;margin:auto}
 <button type="button" class="plain" id="remove">削除</button>
 <button class="primary" id="save">この端末に保存</button>
 </div></form></section>
-<section id="archive">
-<div class="line"><h2>ライブラリ <small id="count" role="status"></small></h2>
-<input type="search" id="find" maxlength="100" placeholder="タイトル・本文・付箋・分類で検索" aria-label="保存したデータを検索" autocomplete="off" spellcheck="false"></div>
-<div id="filters">
-<button data-kind="">すべて</button><button data-kind="scan">書類</button><button data-kind="memo">メモ</button>
-<button data-kind="note">ノート</button><button data-kind="board">ボード</button>
-<button id="stars" aria-pressed="false">お気に入り</button>
-<select id="category" aria-label="分類で絞り込む"><option value="">すべての分類</option></select>
-<select id="order" aria-label="並び順"><option value="new">新しい順</option><option value="old">古い順</option><option value="name">タイトル順</option></select>
-</div>
-<div id="list"></div>
-<button id="more" hidden>続きを表示</button>
-<p id="empty">「見本で試す」から、架空の納品案内を読み取れます。</p>
-</section>
 <dialog id="reader"><div class="line"><h2 id="readTitle"></h2><button id="dismiss">閉じる</button></div>
 <p id="readBody"></p><div id="readPages"></div></dialog>
-<footer>画像と入力内容はこのブラウザに保存します。同期やバックアップはありません。大切な原本は別に保管してください。</footer>
-<noscript>このアプリを使用するにはJavaScriptが必要です。</noscript>
-</main>
-<script>/* CODE */</script>
-</body></html>
+<script>/* CODE */</script></body></html>

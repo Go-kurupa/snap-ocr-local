@@ -11,9 +11,11 @@ export function guess(raw) {
 }
 
 export function matches(doc,query) {
-  const q=normalize(query)
-  if(!q)return true
-  return [doc.title,doc.body,doc.group,...(doc.cards||[]).map(c=>c.text||"")].some(v=>normalize(v).includes(q))
+  if(!query.trim())return true
+  const fold=v=>normalize(v).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
+  const parts=[doc.title,doc.body,doc.group,doc.topic,doc.thought,...(doc.cards||[]).map(c=>c.text)]
+    .filter(Boolean).map(fold)
+  return query.trim().split(/\s+/).every(q=>parts.some(v=>v.includes(fold(q))))
 }
 
 export function kindOf(record) {
