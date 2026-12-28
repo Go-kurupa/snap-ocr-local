@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id)
 const message=text=>{$('state').textContent=text}
 let db, draft=null, viewing=null, busy=false
-const fields=['title','body','group','topic']
+const fields=['title','body','group','topic','book','author','page']
 // A tour is a separate page load. No persistent store is opened in this mode.
 const tour=new URLSearchParams(location.search).has('demo')?new Map():null
 function switchMode(open){
@@ -58,9 +58,11 @@ function element(tag,text){
   el.textContent=text
   return el
 }
-const names={scan:'写真',memo:'メモ',note:'ノート',board:'ボード',article:'記事'}
-const places={'':'すべて',scan:'写真',article:'記事',memo:'メモ',note:'ノート',board:'ボード',pending:'未整理'}
+const names={scan:'写真',idea:'アイデア',memo:'メモ',note:'ノート',board:'ボード',article:'記事'}
+const places={'':'すべて',books:'本棚',idea:'アイデア',scan:'写真',article:'記事',memo:'メモ',note:'ノート',board:'ボード',pending:'未整理'}
 const paths={
+ books:'M3 4h5v16H3ZM8 4h5v16H8ZM14 5l4-1 4 15-4 1Z',
+ idea:'M9 17h6m-5 4h4M9 14C2 7 8 3 12 3s10 4 3 11',
  all:'M8 6h13M8 12h13M8 18h13M3 6h1m-1 6h1m-1 6h1',
  article:'M4 3h16v18H4zM8 8h8m-8 4h8m-8 4h5',
  pending:'M2 12l4-8h12l4 8v8H2zM2 12h6l2 3h4l2-3h6',
@@ -89,6 +91,7 @@ function icon(kind){
   svg.append(path)
   return svg
 }
+let activeBook=''
 let records=[],filter='',stars=false,limit=50,dirty=false,selected=null
 let batch=false,cardView=false,commentDirty=false,bin=false
 const chosen=new Set()
@@ -168,15 +171,48 @@ function highlight(el,text){
   el.append(parts.shift())
   for(const part of parts)el.append(element('mark',term),part)
 }
+function showBook(key){
+  if(!leave())return
+  resetSearch()
+  filter='books';activeBook=key;bin=false
+  $('filters').hidden=$('others').hidden=true
+  closeDetail()
+  $('library').scrollTop=0
+}
+function showTheme(topic){
+  if(!leave())return
+  resetSearch()
+  $('byTopic').value=topic
+  $('filters').hidden=$('others').hidden=true
+  closeDetail()
+  $('library').scrollTop=0
+}
+function drawBooks(items){
+  const shelf=$('books')
+  shelf.hidden=filter!=='books'||bin
+  shelf.replaceChildren()
+  if(shelf.hidden)return
+  const groups=bookshelf(items)
+  if(activeBook&&!groups.some(g=>g.key===activeBook))activeBook=''
+  if(!groups.length)shelf.append(element('p','写真やメモに書名を入れて保存すると、ここに並びます。'))
+  for(const g of groups){
+    const b=button('',()=>showBook(g.key===activeBook?'':g.key))
+    b.append(icon('books'),element('span',[g.title,g.author].filter(Boolean).join('　')),element('small',g.count+' 件'))
+    b.toggleAttribute('aria-current',activeBook===g.key)
+    shelf.append(b)
+  }
+}
 function drawList(){
   const rows=records.filter(d=>!!d.deleted===bin)
-  const inPlace=(d,k)=>k==='pending'?d.group==='未分類':!k||kindOf(d)===k
+  drawBooks(rows)
+  const inPlace=(d,k)=>k==='books'?!!d.book:k==='pending'?d.group==='未分類':!k||kindOf(d)===k
   for(const el of $('places').children){
     const k=el.dataset.kind
     el.toggleAttribute('aria-current',!bin&&k===filter)
     el.querySelector('small').textContent=records.filter(d=>!d.deleted&&inPlace(d,k)).length
   }
   const found=selectEntries(rows.filter(d=>inPlace(d,filter)&&
+    (filter!=='books'||!activeBook||bookKey(d)===activeBook)&&
     (!$('byTopic').value||d.topic===$('byTopic').value)&&
     (!$('when').value||localDay(d.changed)===$('when').value)),
     {kind:'',query:$('find').value,group:$('category').value,star:stars,order:$('order').value})
@@ -184,9 +220,12 @@ function drawList(){
   $('grid').setAttribute('aria-pressed',cardView)
   $('context').replaceChildren(element('span',(bin?'ゴミ箱':places[filter])+'　'+found.length+' 件'))
   if(bin)$('context').append(button('一覧へ',()=>changePlace('')))
+  else if(filter==='idea')$('context').append(button('アイデアを書く',()=>start('idea')))
+  else if(filter==='books')$('context').append(button('一節を記録する',()=>start('memo')))
   else if(['note','board','article'].includes(filter)){
     $('context').append(button(filter==='article'?'記事を貼り付ける':names[filter]+'を作る',()=>start(filter)))
   }
+  if($('byTopic').value)$('context').prepend(element('strong',$('byTopic').value))
   if(stars||$('category').value||$('when').value||$('byTopic').value)$('context').append(button('絞り込みを解除',()=>{resetSearch();drawList()}))
   const firstRun=!tour&&!records.length&&!bin&&!filter
   $('firstRun').hidden=!firstRun
@@ -197,8 +236,8 @@ function drawList(){
     previewPage($('coverBoard'),docs[0],0,docs)
     $('coverBoard').dataset.ready='true'
   }
-  $('empty').hidden=!!found.length||firstRun
-  $('empty').textContent=tour&&!records.length?'見本は空です。開き直すと元に戻ります。':bin?'ゴミ箱は空です。':records.length?'条件に合うものはありません。':'「写真を選ぶ」から書類を読み取れます。'
+  $('empty').hidden=!!found.length||firstRun||(filter==='books'&&!records.some(r=>r.book&&!r.deleted))
+  $('empty').textContent=tour&&!records.length?'見本は空です。開き直すと元に戻ります。':bin?'ゴミ箱は空です。':records.length?'条件に合うものはありません。':'「写真を選ぶ」から資料を読み取れます。'
   $('more').hidden=found.length<=limit
   $('list').replaceChildren()
   $('list').classList.toggle('grid',cardView)
@@ -226,7 +265,7 @@ function drawList(){
     const label=element('span','')
     highlight(label,doc.title);title.append(label)
     copy.append(title)
-    const body=[doc.body,doc.thought,...(doc.cards||[]).map(c=>c.text)].filter(Boolean).join('　')
+    const body=[doc.body,doc.quote,doc.thought,...(doc.cards||[]).map(c=>c.text)].filter(Boolean).join('　')
     if(body){
       const desc=element('span','')
       desc.className='summary'
@@ -234,7 +273,7 @@ function drawList(){
       highlight(desc,body.slice(pos,pos+140));copy.append(desc)
     }
     const time=new Date(doc.changed).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})
-    copy.append(element('small',[time,names[kindOf(doc)],doc.topic,doc.group].filter(Boolean).join('　')))
+    copy.append(element('small',[time,names[kindOf(doc)],citation(doc)||doc.topic||doc.group].filter(Boolean).join('　')))
     row.append(copy)
     if(doc.image){
       const img=new Image()
@@ -252,7 +291,8 @@ function drawList(){
   $('batch').hidden=!batch
   $('chosen').textContent=chosen.size+' 件を選択中'
   $('batchStar').disabled=$('batchTrash').disabled=!chosen.size
-  $('bulk').hidden=bin
+  $('bulk').hidden=bin||batch
+  $('toBoard').disabled=!chosen.size||chosen.size>9||records.some(r=>chosen.has(r.id)&&(r.deleted||r.kind==='board'))
 }
 function select(id){
   if(!selected&&matchMedia('(max-width:860px)').matches)history.pushState({detail:true},'')
@@ -279,7 +319,14 @@ function renderDetail(){
   $('connections').replaceChildren()
   if(!d)return
   $('docTitle').textContent=d.title
-  $('meta').textContent=[names[kindOf(d)],d.group,d.topic,new Date(d.changed).toLocaleString('ja-JP')].filter(Boolean).join('　')
+  $('meta').textContent=[names[kindOf(d)],d.group,localDay(d.changed)].filter(Boolean).join('　')
+  $('origins').replaceChildren()
+  if(d.book&&!d.deleted)$('origins').append(button(citation(d),()=>showBook(bookKey(d))))
+  else if(citation(d))$('origins').append(element('span',citation(d)))
+  if(d.topic&&!d.deleted)$('origins').append(button('# '+d.topic,()=>showTheme(d.topic)))
+  $('quotation').hidden=!d.quote
+  $('quotation').textContent=d.quote||''
+  $('ideaTools').hidden=!!d.deleted||!!d.pages||!d.body||d.kind==='idea'
   $('love').textContent=d.star?'★ お気に入り':'☆ お気に入り'
   $('think').hidden=$('love').hidden=$('linkMemo').hidden=!!d.deleted
   $('modify').textContent=d.deleted?'復元':d.pages?'開いて編集':'編集'
@@ -316,7 +363,7 @@ function renderDetail(){
     $('connections').append(element('h3','関連する記録'))
     for(const r of connections){
       const link=button('',()=>{if(leave())select(r.id)})
-      link.append(icon(kindOf(r)),element('span',r.title))
+      link.append(icon(kindOf(r)),element('span',(d.ref===r.id?'引用元　':'')+r.title))
       $('connections').append(link)
     }
   }
@@ -333,13 +380,12 @@ window.onpopstate=()=>{
   else history.pushState({detail:true},'')
 }
 function resetSearch(){
-  filter='';stars=false;batch=false;chosen.clear();limit=50
+  activeBook='';filter='';stars=false;batch=false;chosen.clear();limit=50
   $('category').value=$('find').value=$('byTopic').value=$('when').value=''
   $('order').value='new'
 }
 function search(){
   limit=50
-  if($('find').value)filter=''
   drawList()
   if(!commentDirty)renderDetail()
 }
@@ -358,14 +404,14 @@ $('saveQuery').onclick=()=>{
   if(!name)return
   prefs.queries=(prefs.queries||[]).filter(q=>q.name!==name)
   const fields=Object.fromEntries(['find','when','category','order','byTopic'].map(id=>[id,$(id).value]))
-  prefs.queries.push({name,fields,stars,filter})
+  prefs.queries.push({name,fields,stars,filter,activeBook})
   storePrefs();shelves();$('queries').value=name
 }
 $('queries').onchange=()=>{
   const q=prefs.queries?.find(item=>item.name===$('queries').value)
   if(!q)return
   for(const id of ['find','when','category','order','byTopic'])$(id).value=q.fields[id]||''
-  stars=q.stars;filter=q.filter;search()
+  stars=q.stars;filter=q.filter;activeBook=q.activeBook||'';search()
 }
 $('clearQuery').onclick=()=>{
   if(!$('queries').value)return
@@ -379,6 +425,8 @@ async function refresh(){
     records.sort((a,b)=>b.changed-a.changed)
     for(const url of links.values())URL.revokeObjectURL(url)
     links.clear()
+    $('titles').replaceChildren()
+    for(const title of new Set(bookshelf(records).map(b=>b.title)))$('titles').append(new Option(title,title))
     const old=$('byTopic').value
     $('byTopic').length=1;$('topicsList').replaceChildren()
     const topics=new Set(records.filter(d=>!d.deleted&&d.topic).map(d=>d.topic))
@@ -480,10 +528,24 @@ $('modify').onclick=()=>{
 }
 $('moreDetail').onclick=()=>$('extra').hidden=!$('extra').hidden
 $('enlarge').onclick=()=>$('reading').classList.toggle('read')
+$('inspire').prepend(icon('idea'))
+function selectedPassage(){
+  const selection=window.getSelection()
+  if(!selection?.rangeCount||selection.isCollapsed)return ''
+  return $('passage').contains(selection.getRangeAt(0).commonAncestorContainer)?selection.toString():''
+}
+$('inspire').onmousedown=e=>e.preventDefault()
+$('inspire').onclick=()=>{
+  const source=current()
+  const selection=selectedPassage()
+  if(!source||!leave())return
+  edit(ideaFor(source,selection))
+  $('body').focus()
+}
 $('linkMemo').onclick=()=>{
   const d=current()
   if(!leave())return
-  edit({kind:'memo',group:d.group,topic:d.topic,ref:d.id,title:'「'+d.title.slice(0,108)+'」のメモ',
+  edit({kind:'memo',group:d.group,topic:d.topic,book:d.book,author:d.author,page:d.page,ref:d.id,title:'「'+d.title.slice(0,108)+'」のメモ',
     body:'> '+d.body.slice(0,500).replaceAll('\n','\n> ')+'\n\n'})
   dirty=true
   $('body').focus()
@@ -495,6 +557,15 @@ $('trashEntry').onclick=()=>{
 $('bulk').onclick=()=>{
   if(!leave())return
   batch=true;$('others').hidden=true;drawList()
+}
+$('toBoard').onclick=()=>{
+  if(!leave())return
+  const selectedDocs=new Map(records.map(d=>[d.id,d]))
+  const doc=boardFrom([...chosen].map(id=>selectedDocs.get(id)).filter(Boolean))
+  if(!doc||doc.cards.length!==chosen.size)return
+  edit(doc)
+  dirty=true
+  $('title').focus()
 }
 $('done').onclick=()=>{batch=false;chosen.clear();drawList()}
 async function applyBatch(trash){
@@ -546,6 +617,9 @@ function edit(doc){
   for(const id of fields)$(id).value=doc[id]??''
   $('remove').hidden=!doc.id
   $('templates').hidden=kind!=='memo'
+  $('bookFields').hidden=!!doc.pages
+  $('inspiration').hidden=!doc.quote
+  $('inspiration').textContent=doc.quote||''
   $('heading').textContent=kind==='scan'?'読み取り内容の確認':names[kind]
   $('editLayout').className=kind==='scan'?'scan split':kind
   $('body').scrollTop=0
@@ -555,8 +629,9 @@ function edit(doc){
   $('desk').hidden=!['board','note'].includes(kind)
   $('quickSave').hidden=$('desk').hidden
   $('bodyLabel').textContent=$('desk').hidden?'本文':'検索用メモ'
-  $('body').placeholder=$('desk').hidden?'':'後で探すための言葉や説明'
-  $('title').placeholder=['memo','article'].includes(kind)?'省略すると本文の先頭行を使います':'タイトルを入力'
+  if(kind==='idea')$('bodyLabel').textContent='自分のアイデア'
+  $('body').placeholder=kind==='idea'?'この一節から、何を試してみたいですか？':$('desk').hidden?'':'後で探すための言葉や説明'
+  $('title').placeholder=['memo','article','idea'].includes(kind)?'省略すると本文の先頭行を使います':'タイトルを入力'
   $('body').rows=kind==='memo'?11:7
   if(!$('desk').hidden)desk.open(doc)
   message('')
@@ -574,11 +649,15 @@ function closeEditor(status){
 }
 function start(kind){
     if(!leave())return
-    const doc={kind,group:'未分類',body:'',title:''}
+    const doc={kind,group:'未分類',body:'',title:'',topic:$('byTopic').value}
+    if(filter==='books'&&kind==='memo'){
+      const book=records.find(r=>!r.deleted&&activeBook&&bookKey(r)===activeBook)
+      Object.assign(doc,{book:book?.book,author:book?.author,group:'本・資料'})
+    }
     if(['note','board'].includes(kind))doc.pages=[{paper:kind==='note'?'rules':'dots',ink:[]}]
     if(kind==='board')doc.cards=[]
     edit(doc)
-    $('title').focus()
+    $(filter==='books'&&kind==='memo'&&!doc.book?'book':'title').focus()
 }
 $('newNote').onclick=()=>start('note')
 $('newBoard').onclick=()=>start('board')
@@ -602,7 +681,7 @@ function example(){
   const ctx=canvas.getContext('2d')
   ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height)
   ctx.fillStyle='#111'
-  const lines=['年末の納品について','','年内の最終受付は','12月25日 15時です。','','北側の搬入口まで','お持ちください。']
+  const lines=['まちの余白','','立ち止まる場所が','あると、通り道は','居場所になる。','','42']
   lines.forEach((line,n)=>{
     ctx.font=(n===0?'bold 72px':'60px')+' sans-serif'
     ctx.fillText(line,84,124+n*120)
@@ -659,7 +738,8 @@ async function read(file){
     message('端末内で文字を読み取っています…')
     let raw=''
     try{raw=await recognize(canvas)}catch{}
-    edit({...guess(raw),image,group:'未分類'})
+    const book=records.find(r=>!r.deleted&&filter==='books'&&activeBook&&bookKey(r)===activeBook)
+    edit({...guess(raw),image,group:book?'本・資料':'未分類',topic:$('byTopic').value,book:book?.book,author:book?.author})
     message('')
     if(!raw.trim())message('文字を読み取れませんでした。画像を見ながら入力できます。')
   }catch{message('画像を開けませんでした。16MB以下のJPEG、PNG、WebPを選んでください。')}
@@ -680,7 +760,12 @@ $('fields').onsubmit=async e=>{
   if(busy||!draft)return
   const entry={...draft,changed:Date.now(),id:draft.id||crypto.randomUUID()}
   for(const id of fields)entry[id]=$(id).value.trim()
-  if(!entry.title && ['memo','article'].includes(entry.kind))entry.title=entry.body.split('\n')[0].slice(0,120)
+  if(!entry.title && ['memo','article','idea'].includes(entry.kind))entry.title=entry.body.split('\n')[0].slice(0,120)
+  if(!entry.book&&(entry.page||entry.author)){
+    message('著者やページと一緒に書名を入力してください。')
+    $('book').focus()
+    return
+  }
   if(!entry.title){
     message('タイトルを入力してください。')
     $('title').focus()

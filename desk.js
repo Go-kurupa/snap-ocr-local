@@ -22,7 +22,7 @@ function previewPage(canvas,doc,index,items=records){
     const kind=source&&kindOf(source)
     ctx.save()
     ctx.translate(card.x,card.y)
-    ctx.fillStyle=({scan:'#e2f3ec',memo:'#fde8db',note:'#e4edff'})[kind]||'#fff1bd'
+    ctx.fillStyle=({scan:'#e2f3ec',memo:'#fde8db',article:'#fce7d8',note:'#e4edff'})[kind]||'#fff1bd'
     ctx.fillRect(0,0,264,166)
     ctx.beginPath();ctx.rect(12,8,240,149);ctx.clip()
     ctx.fillStyle='#171819'
@@ -299,7 +299,7 @@ function makeDesk(){
           $('source').add(new Option(names[kindOf(src)]+'　'+src.title,src.id))
         }
         $('attach').disabled=!$('source').length
-        if(!$('source').length)$('source').add(new Option('先に書類やメモを保存してください',''))
+        if(!$('source').length)$('source').add(new Option('先に本の一節やメモを保存してください',''))
         doc.cards.forEach(renderCard)
       }
       resize()

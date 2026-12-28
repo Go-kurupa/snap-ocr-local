@@ -13,7 +13,7 @@ export function guess(raw) {
 export function matches(doc,query) {
   if(!query.trim())return true
   const fold=v=>normalize(v).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))
-  const parts=[doc.title,doc.body,doc.group,doc.topic,doc.thought,...(doc.cards||[]).map(c=>c.text)]
+  const parts=[doc.title,doc.body,doc.group,doc.topic,doc.book,doc.author,doc.page,doc.quote,doc.thought,...(doc.cards||[]).map(c=>c.text)]
     .filter(Boolean).map(fold)
   return query.trim().split(/\s+/).every(q=>parts.some(v=>v.includes(fold(q))))
 }
@@ -44,29 +44,63 @@ export function touching(points,[x,y]) {
   })
 }
 
-// A board refers to the same records shown in the library.
+// A book can have many excerpts and ideas. Never infer a book from old topic labels.
+export function bookKey(doc){
+  return doc.book?JSON.stringify([doc.book,doc.author||'']):''
+}
+export function bookshelf(items){
+  const books=new Map()
+  for(const d of items){
+    const key=bookKey(d)
+    if(!key||d.deleted)continue
+    if(!books.has(key))books.set(key,{key,title:d.book,author:d.author,count:0})
+    books.get(key).count++
+  }
+  return [...books.values()]
+}
+export function citation(doc){
+  return [doc.book&&'『'+doc.book+'』',doc.author,doc.page&&(/^\d+$/.test(doc.page)?'p. '+doc.page:doc.page)].filter(Boolean).join('　')
+}
+export function ideaFor(source,selection=''){
+  return {kind:'idea',title:'',body:'',ref:source.id,topic:source.topic||'',
+    group:source.group,book:source.book||'',author:source.author||'',page:source.page||'',
+    quote:(selection.trim()||source.body).slice(0,500)}
+}
+export function boardFrom(items){
+  if(!items.length||items.length>9||items.some(d=>!d.id||d.deleted||d.kind==='board'))return null
+  const common=items[0].topic
+  const topic=common&&items.every(d=>d.topic===common)?common:''
+  return {kind:'board',title:topic,topic,group:'未分類',body:'',pages:[{paper:'dots',ink:[]}],
+    cards:items.map((d,i)=>({ref:d.id,x:40+(i%3)*328,y:36+Math.floor(i/3)*192}))}
+}
 export function tourEntries(now){
-  const topic='冬の展示会'
-  const line=(points,color='#145549')=>({points,color,width:4})
+  const topic='まちの居場所'
+  const line=(points,color='#185849')=>({points,color,width:4})
   const arrow=points=>line(points,'#cf4b23')
-  const note={paper:'dots',ink:[
-    line([[138,221],[424,221],[424,81],[801,81],[801,244],[589,244],[589,362],[824,362],[824,469],[138,469],[138,221]]),
-    line([[226,222],[226,324],[306,324],[306,222]]),
-    arrow([[203,389],[515,389],[515,161],[666,161]]),arrow([[626,125],[666,161],[629,192]])
+  const sketch={paper:'dots',ink:[
+    line([[120,220],[360,63],[644,63],[894,220],[120,220],[120,242],[894,242],[894,220]]),
+    line([[201,242],[201,548],[240,548],[240,242]]),line([[756,242],[756,548],[797,548],[797,242]]),
+    line([[240,433],[756,433],[756,460],[240,460],[240,433]]),
+    line([[278,431],[278,309],[315,309],[315,431],[315,286],[356,286],[356,431],[356,322],[393,322],[393,431]]),
+    line([[395,312],[431,298],[474,418],[439,430],[395,312]]),
+    arrow([[677,296],[665,321],[628,348],[511,364]]),arrow([[541,341],[511,364],[545,375]])
   ]}
   const board={paper:'dots',ink:[
-    arrow([[183,222],[188,249],[197,267],[219,280],[254,285],[375,285],[412,291],[441,310],[458,352]]),
-    arrow([[435,332],[458,352],[469,323]]),
-    arrow([[634,432],[758,432],[800,426],[826,405],[839,380],[845,238]]),
-    arrow([[819,265],[845,238],[866,266]])
+    arrow([[166,216],[169,256],[186,286],[237,309],[329,313],[368,308]]),arrow([[343,294],[368,308],[350,329]]),
+    arrow([[819,216],[816,246],[798,281],[763,302],[650,308]]),arrow([[673,286],[650,308],[675,326]]),
+    line([[501,409],[501,451],[526,477],[640,489]]),line([[618,470],[640,489],[614,502]])
   ]}
+  const passage={kind:'scan',id:'excerpt',title:'立ち止まれる場所',book:'まちの余白',author:'青葉 澪',page:'42',
+    body:'立ち止まる場所があると、\n通り道は居場所になる。',thought:'雨がやむまでの数分も、まちで過ごす時間だ。',star:true,group:'本・資料',topic}
   return [
-    {kind:'board',id:'board',title:'冬の展示会　搬入の準備',pages:[board],cards:[
-      {ref:'notice',x:40,y:36},{ref:'list',x:368,y:36},{ref:'map',x:696,y:36},
-      {text:'前日までに\n守衛室に車両番号を伝える',x:352,y:388}]},
-    {kind:'note',id:'map',title:'会場の見取り図',pages:[note],body:'北側から入って、展示室へ。'},
-    {kind:'article',id:'article',title:'会場の利用案内',body:'展示ホールへは北側からお入りください。\n受付は午前9時からです。'},
-    {kind:'memo',id:'list',title:'搬入前に確認すること',body:'搬入口の鍵を借りる。\n台車を2台予約する。\n\n当日、受付で入館証を受け取る。'},
-    {kind:'scan',id:'notice',title:'年末の納品について',body:'年末の納品について\n\n年内の最終受付は\n12月25日 15時です。\n\n北側の搬入口まで\nお持ちください。',thought:'当日の連絡は受付に。',star:true}
-  ].map((doc,i)=>({changed:now-60000*i,topic,body:'',group:'仕事',...doc}))
+    {kind:'board',id:'board',title:'雨宿りの本棚',pages:[board],cards:[
+      {ref:'excerpt',x:36,y:32},{ref:'article',x:693,y:32},{ref:'idea',x:372,y:228},
+      {ref:'sketch',x:656,y:422},{text:'試すこと\nまずは一冊、軒先へ。\nしおりに感想を書けるように。',x:54,y:407}]},
+    passage,
+    {kind:'article',id:'article',title:'雨の日の商店街',body:'軒先で雨宿りをする人が、\n店主と話し始めた。\n屋根の下に小さな輪ができた。'},
+    {...ideaFor(passage),id:'idea',title:'一冊だけの図書館',body:'雨の日だけ軒先に本を置く。\n待つ時間が読書に変わる。'},
+    {kind:'note',id:'sketch',title:'軒先のスケッチ',pages:[sketch],body:'雨にぬれない高さに棚をつける。'},
+    {kind:'memo',id:'memo',title:'次に聞きたいこと',body:'近所の人なら、どんな一冊を置くだろう。'},
+    {kind:'memo',id:'second',title:'しおりを回す',book:'紙と対話',author:'森野 文',page:'18',topic:'読書会',body:'次の読者に、一行だけ手紙を書く。'}
+  ].map((doc,i)=>({changed:now-i*60000,topic,body:'',group:'本・資料',...doc}))
 }

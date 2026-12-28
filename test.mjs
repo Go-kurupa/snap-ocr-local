@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {tourEntries,guess,matches} from './model.mjs'
+import {boardFrom,bookshelf,bookKey,citation,ideaFor,tourEntries,guess,matches} from './model.mjs'
 const doc={title:'ご案内',group:'仕事',body:'搬 入 口は北側です。ＡＢＣ'}
 for(const [q,ok] of [['搬入口',true],['仕事',true],['北側',true],['abc',true],['ご案内',true],['南側',false],['',true]])test('検索 '+q,()=>assert.equal(matches(doc,q),ok))
 test('空白の画像',()=>assert.equal(guess('  ').title,''))
@@ -41,13 +41,47 @@ test('読みと複数の語で横断検索',()=>{
  assert.ok(matches({topic:'写真術',thought:'光の向き'},'写真 光'))
 })
 
-test('見本のボードはすべての資料にリンクし、本文と付箋で検索できる',()=>{
-  const docs=tourEntries(1000000)
-  const cards=docs[0].cards
-  assert.equal(new Set(docs.map(d=>d.id)).size,5)
-  assert.deepEqual(cards.filter(c=>c.ref).map(c=>docs.find(d=>d.id===c.ref).kind),['scan','memo','note'])
-  assert.equal(docs.filter(d=>matches(d,'搬入口')).length,2)
-  assert.ok(matches(docs[0],'守衛室'))
-  cards[3].text='書き換え'
-  assert.notEqual(tourEntries(1000000)[0].cards[3].text,cards[3].text)
+test('書名と著者でまとめ、削除済みと旧テーマを本棚に加えない',()=>{
+  const a={book:'本',author:'甲'}
+  assert.deepEqual(bookshelf([a,a,{...a,author:'乙'},{...a,deleted:true},{topic:'本'}]).map(x=>x.count),[2,1])
+  assert.notEqual(bookKey({book:'a/b'}),bookKey({book:'a',author:'b'}))
+})
+test('引用と考えを分け、書名、著者、ページ、テーマ、元の記録を引き継ぐ',()=>{
+  const a={id:'a',book:'本',author:'甲',page:'42',topic:'窓',body:'前後の文章'}
+  const idea=ideaFor(a,'選択範囲')
+  assert.equal(idea.body,'')
+  assert.equal(idea.quote,'選択範囲')
+  assert.equal(idea.ref,'a')
+  assert.equal(idea.topic,a.topic)
+  assert.equal(citation(idea),'『本』　甲　p. 42')
+  assert.ok(matches(idea,'本 甲 ４２ 選択'))
+  assert.equal(ideaFor({...a,body:'あ'.repeat(600)}).quote.length,500)
+})
+test('見本は書籍から記事、発想、手書きにたどれる',()=>{
+  const docs=tourEntries(100000)
+  assert.equal(new Set(docs.map(d=>d.id)).size,docs.length)
+  assert.deepEqual(docs[0].cards.filter(c=>c.ref).map(c=>docs.find(d=>d.id===c.ref).kind),['scan','article','idea','note'])
+  assert.equal(docs.filter(d=>matches(d,'通り道')).length,2)
+  assert.equal(bookshelf(docs).length,2)
+  assert.ok(matches(docs[0],'しおり'))
+})
+
+test('選んだ資料の並びと共通テーマを保ち、異なるテーマを混ぜた時は空にする',()=>{
+ const docs=tourEntries(1).slice(1)
+ const b=boardFrom(docs.slice(0,3))
+ assert.equal(b.topic,'まちの居場所')
+ assert.deepEqual(b.cards.map(c=>c.ref),['excerpt','article','idea'])
+ assert.equal(boardFrom(docs).topic,'')
+ assert.equal(boardFrom([{id:'x',deleted:true}]),null)
+ assert.equal(boardFrom([b]),null)
+})
+test('9件まで重ならずに配置でき、空と10件以上は追加しない',()=>{
+ const items=Array.from({length:10},(_,id)=>({id:String(id)}))
+ assert.equal(boardFrom([]),null)
+ assert.equal(boardFrom(items),null)
+ const cards=boardFrom(items.slice(0,9)).cards
+ for(const c of cards){
+   assert.deepEqual(cardPosition(c.x,c.y),{x:c.x,y:c.y})
+   assert.ok(cards.every(v=>v===c||Math.abs(v.x-c.x)>=264||Math.abs(v.y-c.y)>=166))
+ }
 })

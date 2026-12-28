@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; script-src 'sha256-SCRIPT_HASH' 'wasm-unsafe-eval'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
-<title>スナップOCR｜端末内で使える単独版</title>
+<title>スナップ｜読書とアイデアの整理帳</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#17181a;--green:var(--ink);--gray:#5b5e64;--desk:#f3f3f2;--line:#e5e5e3;--leaf:#d7d7d4;--paper:#fff;--mark:#ffe14d;--soft:#fff1a6;--warn:#b3261e;color-scheme:light}
@@ -94,10 +94,32 @@ mark{background:var(--soft);color:#17181a}
 textarea{resize:vertical}
 #editLayout.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
 #editLayout:not(.scan) #badge{display:none}
-#editLayout:is(.memo,.article){max-width:740px;margin:auto}
+#editLayout:is(.memo,.article,.idea){max-width:740px;margin:auto}
 #editLayout:is(.board,.note) #words{order:3}
 #editLayout:is(.board,.note) #body{height:68px}
-#editLayout:is(.board,.note) #topics{display:none}
+#editLayout:is(.board,.note) #topics{order:2}
+#bookFields{display:grid;gap:8px;grid-template-columns:2fr 1.3fr 1fr}
+#bookFields label{min-width:0}
+@media(max-width:600px){#bookFields{grid-template-columns:2fr 1fr}#bookFields label:first-child{grid-column:1/-1}}
+#books{display:grid;padding:4px 20px 16px;gap:8px}
+#books button{display:flex;align-items:center;gap:12px;text-align:left;min-width:0}
+#books button[aria-current]{background:var(--desk);border-color:var(--ink)}
+#books button small{margin-left:auto;white-space:nowrap;color:var(--gray)}
+#books button svg{color:var(--gray)}
+#books button span{overflow-wrap:anywhere}
+#books p{font-size:14px;color:var(--gray)}
+#origins{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#origins:empty{display:none}
+#origins button{padding:4px 8px;background:var(--desk);overflow-wrap:anywhere}
+#reading blockquote,#editor blockquote{white-space:pre-wrap;background:var(--desk);padding:16px 20px;line-height:1.85;margin:16px 0;font:1.06rem/1.9 "Noto Serif CJK JP",serif}
+#reading blockquote:before,#editor blockquote:before{content:"引用";display:block;font:14px system-ui;color:var(--gray);margin-bottom:8px}
+#editor blockquote{margin:0;max-height:28vh;overflow:auto}
+#ideaTools{margin:12px 0 24px}
+#ideaTools small{color:var(--gray);display:block;margin-top:8px}
+#reading #inspire{font-size:15px;padding:8px 16px}
+#reading #inspire svg{vertical-align:middle;margin-right:8px}
+.slip.ref.idea{background:#fff1bd;border-color:#e5cf81}
+.slip.ref.article{background:#fce7d8;border-color:#e7bda4}
 #preview{max-width:100%;max-height:72vh}
 #remove,#trashEntry{color:var(--warn)}
 #save{margin-left:auto}
@@ -231,7 +253,7 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <div id="archive">
 <section id="library" aria-label="ライブラリ">
 <div id="searchbar">
-<label class="search"><input type="search" id="find" placeholder="すべてから探す" aria-label="すべてから探す" maxlength="150" spellcheck="false" autocomplete="off"></label>
+<label class="search"><input type="search" id="find" placeholder="書名・言葉で探す" aria-label="すべてから探す" maxlength="150" spellcheck="false" autocomplete="off"></label>
 <button id="pickHere" aria-label="写真を選ぶ" title="写真を選ぶ"></button>
 <button id="tune" aria-label="絞り込み" title="絞り込み"></button>
 <button id="menu" aria-label="そのほかの操作" title="そのほかの操作"></button>
@@ -240,7 +262,7 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <div class="actions"><button id="stars">お気に入り</button><button id="grid">写真で見る</button><button id="clear">条件クリア</button></div>
 <div class="pair"><label>分類<select id="category"><option value="">すべて</option></select></label>
 <label>並び順<select id="order"><option value="new">新しい順</option><option value="old">古い順</option><option value="name">タイトル順</option></select></label></div>
-<label>本・テーマ<select id="byTopic"><option value="">すべて</option></select></label>
+<label>テーマ<select id="byTopic"><option value="">すべて</option></select></label>
 <label>日付<input type="date" id="when"></label>
 <div class="actions"><button id="saveQuery">条件を保存</button><button id="clearQuery">保存した条件を削除</button></div>
 <select id="queries" aria-label="保存した条件"><option value="">保存した条件</option></select>
@@ -251,12 +273,13 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <button id="newBoard">ボードを作る</button>
 <button id="bulk">まとめて選ぶ</button>
 <button id="trash">ゴミ箱</button>
-<button data-tour>見本のボードを開く</button>
+<button data-tour>読書の見本を開く</button>
 <button id="sample">見本の写真で試す</button>
 </div>
 <div id="context" class="actions"></div>
+<section id="books" aria-label="書名から探す" hidden></section>
 <div id="batch" class="panel" hidden>
-<strong id="chosen"></strong><div class="actions"><button id="batchStar">お気に入りに追加</button><button id="batchTrash">ゴミ箱へ</button><button id="done">選択を終える</button></div>
+<strong id="chosen"></strong><small id="batchGuide">ボード以外の記録を9件までまとめられます。</small><div class="actions"><button id="toBoard" class="primary">ボードにまとめる</button><button id="batchStar">お気に入りに追加</button><button id="batchTrash">ゴミ箱へ</button><button id="done">選択を終える</button></div>
 </div>
 <section id="firstRun" hidden>
 <svg viewBox="0 0 244 128" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
@@ -266,15 +289,15 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <g transform="rotate(7 187 72)"><path fill="#ffe365" stroke="#222" d="M144 46h82v60l-14 14h-68Z"/><path stroke="#222" d="M212 120v-14h14m-68-41 5 5 8-10m6 6h32m-51 19 5 5 8-10m6 6h24"/></g>
 <path d="M114 96c-25-19-49 8-14 17 20 5 43-14 14-17Z" stroke="#dc4a25"/>
 </svg>
-<h2>写真もメモも、ここから探せます</h2>
-<p>納品の案内と手描きの見取り図を、ひとつのボードにまとめた見本を用意しました。</p>
-<button class="primary" data-tour>見本のボードを開く</button><button id="addPhoto">自分の写真を選ぶ</button></section>
+<h2>読んだ一節から、何を思いつきましたか？</h2>
+<p>本の一節と商店街の記事から、雨の日の小さな図書館を考えてみました。見本の本棚をのぞいてみてください。</p>
+<button class="primary" data-tour>読書の見本を開く</button><button id="addPhoto">本や資料の写真を選ぶ</button></section>
 <div id="list"></div>
 <button id="more" hidden>続きを表示</button>
 <p id="empty" hidden></p>
 </section>
 <section id="detail" aria-label="本文">
-<div id="welcome"><div><button id="previewBoard" data-tour hidden aria-label="見本のボードを開く"><canvas id="coverBoard" width="1200" height="744"></canvas><span>冬の展示会　搬入の準備　↗</span></button><p id="welcomeHint">一覧から選ぶと、ここで読めます。</p><button id="demo">見本の写真で試す</button></div></div>
+<div id="welcome"><div><button id="previewBoard" data-tour hidden aria-label="読書の見本を開く"><canvas id="coverBoard" width="1200" height="744"></canvas><span>雨宿りの本棚　↗</span></button><p id="welcomeHint">一覧から選ぶと、ここで読めます。</p><button id="demo">見本の写真で試す</button></div></div>
 <article id="reading" hidden>
 <div class="tools" id="detailTools">
 <button id="return">一覧へ</button><button id="think">考えを書く</button><button id="love">お気に入り</button>
@@ -283,7 +306,9 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <div class="actions" id="extra" hidden><button id="linkMemo">引用してメモを書く</button><button id="enlarge">読み返す</button><button id="trashEntry">ゴミ箱へ</button></div>
 <h1 id="docTitle"></h1>
 <p class="meta" id="meta"></p>
+<div id="origins"></div><blockquote id="quotation" aria-label="引用" hidden></blockquote>
 <div id="bodyArea"><div id="image"></div><div id="passage"></div></div>
+<div id="ideaTools"><button id="inspire" class="primary">ここからアイデアを書く</button><small>本文を選ぶとその部分を、選ばないと先頭から最大500文字を引用します。</small></div>
 <section id="thoughts"><h3>自分の考え</h3><p id="myNote"></p>
 <form id="comment" hidden><label>考えを書く<textarea id="thought" rows="4" maxlength="10000" required spellcheck="false"></textarea></label><div class="actions"><button class="primary">保存</button><button type="button" id="stopThought">キャンセル</button></div></form></section>
 <div id="connections"></div>
@@ -301,7 +326,12 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <label>タイトル<input id="title" maxlength="120" spellcheck="false"></label>
 <label>分類<select id="group"><option>未分類</option><option>仕事</option><option>本・資料</option><option>暮らし</option><option>その他</option></select></label>
 </div>
-<label id="topics">本・テーマ<input id="topic" list="topicsList" maxlength="100" placeholder="書名やテーマを入力"><datalist id="topicsList"></datalist></label>
+<label id="topics">テーマ<input id="topic" list="topicsList" maxlength="100" placeholder="例・まちの居場所"><datalist id="topicsList"></datalist></label>
+<div id="bookFields">
+<label>書名<input id="book" maxlength="150" list="titles" placeholder="書籍の記録に"><datalist id="titles"></datalist></label>
+<label>著者<input id="author" maxlength="100"></label>
+<label>ページ<input id="page" maxlength="30" placeholder="42"></label></div>
+<blockquote id="inspiration" hidden></blockquote>
 <div id="templates" class="bar" hidden>ひな形<button type="button" id="meeting">打ち合わせ</button><button type="button" id="tasks">やること</button></div>
 <label id="words"><span id="bodyLabel">本文</span><textarea id="body" rows="7" spellcheck="false" maxlength="50000"></textarea></label>
 <small id="badge">画像と照らし合わせ、読み間違いがあれば直してください。</small>
