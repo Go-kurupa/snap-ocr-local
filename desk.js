@@ -14,11 +14,11 @@ function paint(ctx,page){
 }
 
 // Paint a read-only board at the same coordinates as its editable cards.
-function previewPage(canvas,doc,index){
+function previewPage(canvas,doc,index,items=records){
   const ctx=canvas.getContext('2d')
   paint(ctx,doc.pages[index])
   for(const card of doc.cards||[]){
-    const source=card.ref&&records.find(d=>d.id===card.ref&&!d.deleted)
+    const source=card.ref&&items.find(d=>d.id===card.ref&&!d.deleted)
     const kind=source&&kindOf(source)
     ctx.save()
     ctx.translate(card.x,card.y)
@@ -38,7 +38,8 @@ function previewPage(canvas,doc,index){
     }else{
       let y=source?84:56,line=''
       ctx.font='17px sans-serif'
-      for(const ch of (source?.body||card.text||'')+'\n'){
+      const excerpt=source?source.body.replaceAll('\r','').split('\n').filter(line=>line&&line!==source.title).join('\n'):card.text
+      for(const ch of (excerpt||'')+'\n'){
         if(ch==='\n'||ctx.measureText(line+ch).width>240){
           ctx.fillText(line,12,y);line='';y+=25
           if(y>156)break

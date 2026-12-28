@@ -43,3 +43,30 @@ export function touching(points,[x,y]) {
     return Math.hypot(ax+t*dx-x,ay+t*dy-y)<=12
   })
 }
+
+// A board refers to the same records shown in the library.
+export function tourEntries(now){
+  const topic='冬の展示会'
+  const line=(points,color='#145549')=>({points,color,width:4})
+  const arrow=points=>line(points,'#cf4b23')
+  const note={paper:'dots',ink:[
+    line([[138,221],[424,221],[424,81],[801,81],[801,244],[589,244],[589,362],[824,362],[824,469],[138,469],[138,221]]),
+    line([[226,222],[226,324],[306,324],[306,222]]),
+    arrow([[203,389],[515,389],[515,161],[666,161]]),arrow([[626,125],[666,161],[629,192]])
+  ]}
+  const board={paper:'dots',ink:[
+    arrow([[183,222],[188,249],[197,267],[219,280],[254,285],[375,285],[412,291],[441,310],[458,352]]),
+    arrow([[435,332],[458,352],[469,323]]),
+    arrow([[634,432],[758,432],[800,426],[826,405],[839,380],[845,238]]),
+    arrow([[819,265],[845,238],[866,266]])
+  ]}
+  return [
+    {kind:'board',id:'board',title:'冬の展示会　搬入の準備',pages:[board],cards:[
+      {ref:'notice',x:40,y:36},{ref:'list',x:368,y:36},{ref:'map',x:696,y:36},
+      {text:'前日までに\n守衛室に車両番号を伝える',x:352,y:388}]},
+    {kind:'note',id:'map',title:'会場の見取り図',pages:[note],body:'北側から入って、展示室へ。'},
+    {kind:'article',id:'article',title:'会場の利用案内',body:'展示ホールへは北側からお入りください。\n受付は午前9時からです。'},
+    {kind:'memo',id:'list',title:'搬入前に確認すること',body:'搬入口の鍵を借りる。\n台車を2台予約する。\n\n当日、受付で入館証を受け取る。'},
+    {kind:'scan',id:'notice',title:'年末の納品について',body:'年末の納品について\n\n年内の最終受付は\n12月25日 15時です。\n\n北側の搬入口まで\nお持ちください。',thought:'当日の連絡は受付に。',star:true}
+  ].map((doc,i)=>({changed:now-60000*i,topic,body:'',group:'仕事',...doc}))
+}

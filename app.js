@@ -3,10 +3,47 @@ const $=id=>document.getElementById(id)
 const message=text=>{$('state').textContent=text}
 let db, draft=null, viewing=null, busy=false
 const fields=['title','body','group','topic']
-const database=indexedDB.open('snap-ocr-local',1)
-database.onupgradeneeded=()=>database.result.createObjectStore('entries',{keyPath:'id'})
-database.onsuccess=()=>{db=database.result;refresh()}
-database.onerror=()=>message('このブラウザでは保存領域が使えません。通常のウィンドウで開いてください。')
+// A tour is a separate page load. No persistent store is opened in this mode.
+const tour=new URLSearchParams(location.search).has('demo')?new Map():null
+function switchMode(open){
+  const url=new URL(location.href)
+  url.search=open?'?demo':''
+  url.hash=''
+  location.replace(url)
+}
+for(const b of document.querySelectorAll('[data-tour]')){
+  if(tour)b.hidden=true
+  b.onclick=()=>switchMode(true)
+}
+$('tourBar').hidden=!tour
+$('finishTour').onclick=()=>switchMode(false)
+if(tour){
+  document.body.classList.add('tour')
+  $('pick').hidden=true
+  $('pickHere').hidden=true
+  $('file').disabled=true
+  $('save').textContent='見本に保存'
+  $('quickSave').textContent='見本に保存'
+  $('addPhoto').hidden=true
+  queueMicrotask(async()=>{
+    try{
+      for(const doc of tourEntries(Date.now())){
+        if(doc.kind==='scan')doc.image=await imageOf(example())
+        tour.set(doc.id,doc)
+      }
+      await refresh()
+      if(!matchMedia('(max-width:860px)').matches&&tour.has('board'))select('board')
+    }catch{message('見本を開けませんでした。いったん終了して開き直してください。')}
+  })
+}else{
+  const database=indexedDB.open('snap-ocr-local',1)
+  database.onupgradeneeded=()=>database.result.createObjectStore('entries',{keyPath:'id'})
+  database.onsuccess=()=>{db=database.result;refresh()}
+  database.onerror=()=>message('このブラウザでは保存領域が使えません。通常のウィンドウで開いてください。')
+}
+function imageOf(canvas){
+  return new Promise((resolve,reject)=>canvas.toBlob(image=>image?resolve(image):reject(Error('image')),'image/jpeg',.93))
+}
 
 function access(mode,action) {
   return new Promise((resolve,reject)=>{
@@ -62,10 +99,12 @@ function urlFor(doc){
   return links.get(doc.id)
 }
 function loadPrefs(){
+  if(tour)return {}
   try{return JSON.parse(localStorage.getItem('snap-local-options'))||{}}catch{return {}}
 }
 const prefs=loadPrefs()
 function storePrefs(){
+  if(tour)return
   try{localStorage.setItem('snap-local-options',JSON.stringify(prefs))}
   catch{message('設定を保存できません。ブラウザの保存設定を確認してください。')}
 }
@@ -110,12 +149,13 @@ for(const [kind,title] of Object.entries(places)){
   el.append(icon(kind||'all'),element('span',title),element('small',''))
   $('places').append(el)
 }
-for(const [id,img] of Object.entries({memo:'memo',pick:'send',prefs:'prefs',tune:'tune',menu:'menu'}))$(id).prepend(icon(img))
+for(const [id,img] of Object.entries({memo:'memo',pick:'send',pickHere:'scan',prefs:'prefs',tune:'tune',menu:'menu'}))$(id).prepend(icon(img))
 document.querySelector('.search').prepend(icon('search'))
 $('brand').onclick=()=>changePlace('')
 $('trash').onclick=()=>changePlace('',true)
 $('tune').onclick=()=>{$('filters').hidden=!$('filters').hidden;$('others').hidden=true}
 $('menu').onclick=()=>{$('others').hidden=!$('others').hidden;$('filters').hidden=true}
+$('pickHere').onclick=$('addPhoto').onclick=()=>$('pick').click()
 $('demo').onclick=()=>$('sample').click()
 const localDay=date=>{
   const d=new Date(date)
@@ -146,10 +186,19 @@ function drawList(){
   if(bin)$('context').append(button('一覧へ',()=>changePlace('')))
   else if(['note','board','article'].includes(filter)){
     $('context').append(button(filter==='article'?'記事を貼り付ける':names[filter]+'を作る',()=>start(filter)))
-  }else if(!records.length)$('context').append(button('見本で試す',()=>$('sample').click()))
+  }
   if(stars||$('category').value||$('when').value||$('byTopic').value)$('context').append(button('絞り込みを解除',()=>{resetSearch();drawList()}))
-  $('empty').hidden=!!found.length
-  $('empty').textContent=bin?'ゴミ箱は空です。':records.length?'条件に合うものはありません。':'「写真を選ぶ」から書類を読み取れます。'
+  const firstRun=!tour&&!records.length&&!bin&&!filter
+  $('firstRun').hidden=!firstRun
+  $('previewBoard').hidden=!firstRun
+  $('welcomeHint').hidden=firstRun
+  if(firstRun&&!$('coverBoard').dataset.ready){
+    const docs=tourEntries(Date.now())
+    previewPage($('coverBoard'),docs[0],0,docs)
+    $('coverBoard').dataset.ready='true'
+  }
+  $('empty').hidden=!!found.length||firstRun
+  $('empty').textContent=tour&&!records.length?'見本は空です。開き直すと元に戻ります。':bin?'ゴミ箱は空です。':records.length?'条件に合うものはありません。':'「写真を選ぶ」から書類を読み取れます。'
   $('more').hidden=found.length<=limit
   $('list').replaceChildren()
   $('list').classList.toggle('grid',cardView)
@@ -191,6 +240,12 @@ function drawList(){
       const img=new Image()
       img.alt='';img.loading='lazy';img.src=urlFor(doc)
       row.append(img)
+    }else if(doc.pages){
+      const thumb=element('canvas','')
+      thumb.width=240;thumb.height=149
+      thumb.setAttribute('aria-hidden','true')
+      previewPage(thumb,doc,0)
+      row.append(thumb)
     }
     $('list').append(row)
   }
@@ -220,6 +275,7 @@ function renderDetail(){
   $('comment').hidden=$('extra').hidden=true
   $('reading').classList.remove('read')
   $('image').replaceChildren()
+  $('image').classList.toggle('drawing',!!d?.pages)
   $('connections').replaceChildren()
   if(!d)return
   $('docTitle').textContent=d.title
@@ -246,15 +302,23 @@ function renderDetail(){
     const b=button('',()=>d.deleted?showSource(d):edit(structuredClone(d)))
     b.className='openPhoto';b.setAttribute('aria-label','開く')
     b.append(page);$('image').append(b)
-    if(d.cards)for(const c of d.cards){
-      const source=records.find(r=>r.id===c.ref&&!r.deleted)
-      $('passage').append(element('p',c.ref?source?.title||'削除済み':c.text))
+    for(const card of d.cards||[]){
+      if(!card.ref&&card.text){
+        const note=element('p','')
+        note.className='stickyText'
+        highlight(note,card.text)
+        $('passage').append(note)
+      }
     }
   }
   const connections=related(d)
   if(connections.length&&!d.deleted){
     $('connections').append(element('h3','関連する記録'))
-    for(const r of connections)$('connections').append(button(r.title,()=>{if(leave())select(r.id)}))
+    for(const r of connections){
+      const link=button('',()=>{if(leave())select(r.id)})
+      link.append(icon(kindOf(r)),element('span',r.title))
+      $('connections').append(link)
+    }
   }
 }
 function closeDetail(){
@@ -309,9 +373,9 @@ $('clearQuery').onclick=()=>{
   storePrefs();shelves()
 }
 async function refresh(){
-  if(!db)return
+  if(!db&&!tour)return
   try{
-    records=await access('readonly',s=>s.getAll())
+    records=tour?structuredClone([...tour.values()]):await access('readonly',s=>s.getAll())
     records.sort((a,b)=>b.changed-a.changed)
     for(const url of links.values())URL.revokeObjectURL(url)
     links.clear()
@@ -329,6 +393,11 @@ async function refresh(){
 }
 // Compare revisions in the same transaction as the write, including deletion.
 function update(next,previous){
+  if(tour){
+    if(next)tour.set(next.id,structuredClone(next))
+    else tour.delete(previous.id)
+    return Promise.resolve()
+  }
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('entries','readwrite')
     const store=tx.objectStore('entries')
@@ -434,7 +503,9 @@ async function applyBatch(trash){
   lock(true)
   try{
     const docs=records.filter(d=>chosen.has(d.id)&&!d.deleted)
-    await new Promise((resolve,reject)=>{
+    if(tour){
+      for(const doc of docs)tour.set(doc.id,{...doc,...(trash?{deleted:true}:{star:true}),changed:Date.now()})
+    }else await new Promise((resolve,reject)=>{
       const tx=db.transaction('entries','readwrite')
       tx.oncomplete=resolve
       tx.onabort=reject
@@ -577,12 +648,13 @@ async function recognize(canvas){
   }
 }
 async function read(file){
+  if(tour&&file)return
   if(busy||!leave())return
   lock(true)
   message('画像を開いています…')
   try{
     const canvas=file?await decode(file):example()
-    const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
+    const image=await imageOf(canvas)
     if(!image)throw Error()
     message('端末内で文字を読み取っています…')
     let raw=''

@@ -114,7 +114,8 @@ dialog p,dialog label{margin:12px 0}
 #reader img{max-height:62vh}
 #desk canvas{width:1000px;height:620px}
 #desk .slip,#desk .slip button,#desk .slip textarea{color:#17181a;color-scheme:light}
-#sheet{color-scheme:light}
+#sheet{color-scheme:light;color:#17181a;--ink:#17181a;--desk:#0000000c}
+#desk .tools #color{background:white;color-scheme:light}
 .tools{padding:4px 0 12px}
 .tools button,.tools select{background:white}
 .tools button[aria-pressed=true]{background:var(--desk)}
@@ -182,8 +183,42 @@ canvas{display:block;touch-action:none;cursor:crosshair}
  #pagebar{gap:4px}
  #pagebar button{padding:8px}
 }
+#tourBar{display:flex;align-items:center;gap:12px;min-height:44px;font-size:14px;padding:0 16px}
+#tourBar button{margin-left:auto;background:none;border:none;font-size:14px;min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;color:inherit}
+@media(max-width:450px){#tourBar{gap:8px;padding:0 12px;font-size:12px}}
+#tourBar{background:var(--soft);color:#191a1c}
+.tour #home{height:calc(100dvh - 44px)}
+.tour #state:not(:empty)+#home{height:calc(100dvh - 96px)}
+#firstRun{display:grid;gap:12px;text-align:center;padding:32px 24px;max-width:408px;margin:0 auto}
+#firstRun p{color:var(--gray);font-size:15px;line-height:1.8;margin:0 0 12px;text-align:left}
+#firstRun svg{width:200px;margin:0 auto 20px}
+#firstRun h2{font-size:18px}
+.row canvas{width:88px;height:auto;flex:none;align-self:center;border:1px solid var(--leaf);border-radius:5px;cursor:pointer;touch-action:auto}
+.grid .row canvas{width:100%}
+#image.drawing{float:none;margin:0 0 24px;max-width:100%}
+#image.drawing button{width:100%;border:1px solid var(--line);overflow:hidden}
+#image.drawing canvas{width:100%;touch-action:auto}
+#detail #welcome{max-width:720px;margin:auto}
+#detail #previewBoard{padding:0;width:100%;display:grid;gap:12px;text-decoration:none;font-size:16px}
+#previewBoard canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+#detail #connections button{display:flex;align-items:center;gap:12px;padding-left:0}
+.stickyText{margin:8px 0}
+.stickyText:before{content:"付箋";display:block;color:var(--gray);font-size:14px}
+#pickHere{display:none}
+@media(max-width:860px){
+ #searchbar #pickHere{display:grid}
+ #searchbar{padding-left:12px}
+ #searchbar #find{padding-left:36px}
+ #searchbar .search svg{left:8px}
+ #searchbar .search{min-width:100px}
+}
+@media(max-width:860px){
+ #rail .foot{padding-right:16px}
+ #home:not(.selected) #memo{position:fixed}
+}
 </style></head>
 <body>
+<div id="tourBar" hidden><b>見本</b><span>変更は保存されません</span><button id="finishTour">見本を終了</button></div>
 <p id="state" role="status"></p>
 <main id="home">
 <nav id="rail" aria-label="ライブラリの棚">
@@ -197,6 +232,7 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <section id="library" aria-label="ライブラリ">
 <div id="searchbar">
 <label class="search"><input type="search" id="find" placeholder="すべてから探す" aria-label="すべてから探す" maxlength="150" spellcheck="false" autocomplete="off"></label>
+<button id="pickHere" aria-label="写真を選ぶ" title="写真を選ぶ"></button>
 <button id="tune" aria-label="絞り込み" title="絞り込み"></button>
 <button id="menu" aria-label="そのほかの操作" title="そのほかの操作"></button>
 </div>
@@ -215,18 +251,30 @@ canvas{display:block;touch-action:none;cursor:crosshair}
 <button id="newBoard">ボードを作る</button>
 <button id="bulk">まとめて選ぶ</button>
 <button id="trash">ゴミ箱</button>
+<button data-tour>見本のボードを開く</button>
 <button id="sample">見本の写真で試す</button>
 </div>
 <div id="context" class="actions"></div>
 <div id="batch" class="panel" hidden>
 <strong id="chosen"></strong><div class="actions"><button id="batchStar">お気に入りに追加</button><button id="batchTrash">ゴミ箱へ</button><button id="done">選択を終える</button></div>
 </div>
+<section id="firstRun" hidden>
+<svg viewBox="0 0 244 128" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+<g transform="rotate(-8 60 58)"><rect x="20" y="15" width="77" height="92" rx="3" fill="var(--paper)"/>
+<path d="M32 32h46M32 43h54M32 54h34M32 74h49M32 86h32"/><path d="M28 52h44" stroke="#ffdf39" stroke-width="10" opacity=".65"/></g>
+<path d="M102 48c28-36 22 5 9-3s20-29 47-13m-4-10 5 11-12 3"/>
+<g transform="rotate(7 187 72)"><path fill="#ffe365" stroke="#222" d="M144 46h82v60l-14 14h-68Z"/><path stroke="#222" d="M212 120v-14h14m-68-41 5 5 8-10m6 6h32m-51 19 5 5 8-10m6 6h24"/></g>
+<path d="M114 96c-25-19-49 8-14 17 20 5 43-14 14-17Z" stroke="#dc4a25"/>
+</svg>
+<h2>写真もメモも、ここから探せます</h2>
+<p>納品の案内と手描きの見取り図を、ひとつのボードにまとめた見本を用意しました。</p>
+<button class="primary" data-tour>見本のボードを開く</button><button id="addPhoto">自分の写真を選ぶ</button></section>
 <div id="list"></div>
 <button id="more" hidden>続きを表示</button>
 <p id="empty" hidden></p>
 </section>
 <section id="detail" aria-label="本文">
-<div id="welcome"><div><p>一覧から選ぶと、ここで読めます。</p><button id="demo">見本の写真で試す</button></div></div>
+<div id="welcome"><div><button id="previewBoard" data-tour hidden aria-label="見本のボードを開く"><canvas id="coverBoard" width="1200" height="744"></canvas><span>冬の展示会　搬入の準備　↗</span></button><p id="welcomeHint">一覧から選ぶと、ここで読めます。</p><button id="demo">見本の写真で試す</button></div></div>
 <article id="reading" hidden>
 <div class="tools" id="detailTools">
 <button id="return">一覧へ</button><button id="think">考えを書く</button><button id="love">お気に入り</button>

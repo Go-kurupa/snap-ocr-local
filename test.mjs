@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {guess,matches} from './model.mjs'
+import {tourEntries,guess,matches} from './model.mjs'
 const doc={title:'ご案内',group:'仕事',body:'搬 入 口は北側です。ＡＢＣ'}
 for(const [q,ok] of [['搬入口',true],['仕事',true],['北側',true],['abc',true],['ご案内',true],['南側',false],['',true]])test('検索 '+q,()=>assert.equal(matches(doc,q),ok))
 test('空白の画像',()=>assert.equal(guess('  ').title,''))
@@ -39,4 +39,15 @@ test('読みと複数の語で横断検索',()=>{
  assert.ok(matches({title:'カメラ',body:'設定の記録'},'かめら 記録'))
  assert.ok(!matches({title:'カメラ',body:'設定の記録'},'かめら 旅行'))
  assert.ok(matches({topic:'写真術',thought:'光の向き'},'写真 光'))
+})
+
+test('見本のボードはすべての資料にリンクし、本文と付箋で検索できる',()=>{
+  const docs=tourEntries(1000000)
+  const cards=docs[0].cards
+  assert.equal(new Set(docs.map(d=>d.id)).size,5)
+  assert.deepEqual(cards.filter(c=>c.ref).map(c=>docs.find(d=>d.id===c.ref).kind),['scan','memo','note'])
+  assert.equal(docs.filter(d=>matches(d,'搬入口')).length,2)
+  assert.ok(matches(docs[0],'守衛室'))
+  cards[3].text='書き換え'
+  assert.notEqual(tourEntries(1000000)[0].cards[3].text,cards[3].text)
 })
