@@ -42,7 +42,7 @@ mark{background:#ffe1b6;color:var(--ink)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:start}
 .photo{background:var(--desk);border-radius:8px;padding:24px;display:grid;place-items:center}
 #preview{display:block;max-width:100%;max-height:450px}
-form{display:grid;gap:12px}
+form{display:grid;gap:12px}#details>*{min-width:0}#details{grid-template-columns:minmax(0,1fr)}
 label{font-size:14px;color:var(--gray);display:block}
 label :is(input,select,textarea){margin-top:4px;font-size:16px;color:var(--ink)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -66,6 +66,115 @@ footer{padding:20px 0 36px;border-top:1px solid var(--line)}
  .primary{padding:12px 16px}.actions{gap:8px}
  #find{max-width:none}header small{font-size:12px}
 }
+
+header{padding:16px 0}
+#home{display:flex;justify-content:space-between;gap:16px;padding:28px 0}
+#home h1{font-size:34px}
+#home .still{width:238px}
+#home p{margin:8px 0 16px;max-width:none;font-size:15px}
+#home.compact .still,#home.compact h1,#home.compact p{display:none}
+#home.compact{padding:16px 0}
+#home button,.tool{display:inline-flex;align-items:center;gap:8px;font-weight:550}
+#home .actions{gap:8px}
+#home button{padding:8px 12px}
+#home .plain{font-size:14px;padding:8px}
+button svg{width:19px;height:19px;flex:none}
+#archive{padding-top:20px}
+#archive .line{padding-bottom:12px}
+select{cursor:pointer}
+#filters,.tools,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#filters{border-bottom:1px solid var(--line);padding-bottom:12px}
+#filters select,.tools select,.bar select{width:auto;max-width:100%}
+#filters button,#filters select,.tools button,.tools select,.bar button{font-size:16px;padding:8px;min-height:40px}
+#filters button:not([aria-pressed=true]),.fav{border-color:transparent;background:transparent}
+#filters button:hover,.fav:hover{background:var(--desk)}
+button[aria-pressed=true]{background:var(--desk);color:var(--green);border-color:var(--leaf);font-weight:600}
+#category{margin-left:auto}
+.record{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.record:hover{background:var(--desk)}
+.row{border:0;display:grid;grid-template-columns:40px minmax(0,1fr) 95px 100px;gap:16px}
+.row .type{display:grid;place-items:center;width:40px;height:44px;background:var(--desk);color:var(--green);border-radius:5px}
+.row .memo{background:#faeed9;color:#7b4d19}
+.row .note{background:#dce9f4;color:#25496b}
+.row .board{background:#f8e1d5;color:#983c26}
+.row small,.row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav{font-size:23px;color:var(--green);padding:8px}
+.fav.on{color:#ac550f}
+#editor .line{margin-bottom:12px}
+#editor h2{font:700 24px var(--serif)}
+#fields{display:block}
+#details{display:grid;gap:12px;min-width:0}
+#details .pair{grid-template-columns:minmax(0,1fr) minmax(132px,24%)}
+#savebar{padding:16px 0 0}
+#save{margin-left:auto}
+#remove{margin:0}
+#body{background:#fff;line-height:1.9}
+#editLayout.memo{max-width:780px;margin:auto}
+#editLayout.memo textarea{padding:20px;min-height:36vh;font-size:17px}
+#editLayout:is(.note,.board) #details{gap:8px}
+#editLayout:is(.note,.board) #body{height:48px}
+#editLayout:is(.note,.board) #words{order:3}
+.tools{padding:4px 0 12px}
+.tools button,.tools select{background:white}
+.tools button[aria-pressed=true]{background:var(--desk)}
+.tools button:disabled{opacity:.4;cursor:default}
+#color{width:68px;min-height:40px;font-weight:bold}canvas{width:1000px;height:620px}
+#toolsRight{margin-left:auto}
+#shelf{margin-bottom:12px}
+#shelf select{flex:1;min-width:12em}
+#viewport{overflow:auto;border:1px solid var(--leaf);border-radius:6px;background:var(--desk);max-height:68vh;overscroll-behavior:contain}
+#surface{position:relative;margin:auto;overflow:hidden}
+#sheet{width:1000px;height:620px;position:absolute;inset:0;transform-origin:0 0;background:white}
+canvas{display:block;touch-action:none;cursor:crosshair}
+.pan canvas{cursor:grab}.pan .slip{pointer-events:none}
+.slip{width:264px;height:166px;background:#fff1bd;position:absolute;padding:8px 12px 12px;display:flex;flex-direction:column;border:1px solid #dfd09d;border-radius:5px}
+.slip.ref{background:#e2f2eb;border-color:#a4ccbc}
+.slip.ref.memo{background:#fce7d8;border-color:#e7bda4}
+.slip.ref.note{background:#e4edfa;border-color:#aac0df}
+.slip button,.slip textarea{background:none;border:none;padding:0;line-height:1.55;text-align:left}
+.slip .grip{flex:1;cursor:grab;touch-action:none;user-select:none;font-size:14px;color:#394c47;font-weight:600}
+.grip:before{content:"⠿";margin-right:8px}
+.slip .drop{font-size:21px;width:30px;text-align:center}
+.slip textarea,.slip .peek{flex:1;resize:none;font-size:17px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.peek b,.peek span{display:block;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.peek b{margin:0 0 4px}
+.slip .peek{overflow:hidden;align-content:start}
+.peek canvas{width:120px;height:auto;pointer-events:none;margin:auto}
+.overview canvas{cursor:default;touch-action:auto}
+.overview .grip{cursor:default}
+#editor .line .actions{margin-left:auto}
+#editor #quickSave{padding:8px 16px}
+@media(max-width:620px){#editor #quickSave{padding:8px 12px}#editor .line{gap:4px}#editor h2{font-size:18px}}
+#pagebar{justify-content:center;padding-top:8px}
+#pagebar button{font-size:14px}
+dialog{max-width:min(92vw,720px);max-height:84vh;border:1px solid var(--leaf);border-radius:8px;padding:24px;color:var(--ink)}
+dialog::backdrop{background:#e5eee8bf}
+dialog p{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+dialog img{display:block;max-width:100%;max-height:46vh;margin:auto}
+#more{display:block;margin:16px auto}
+#editLayout:not(.scan) #badge{display:none}
+@media(max-width:850px){
+ #home .still{display:none}#home{display:block}
+ #filters{gap:4px}#category{margin-left:0}
+ .row{grid-template-columns:34px minmax(0,1fr) 80px;gap:8px}
+ .row .type{width:32px}.row time{display:none}
+}
+@media(max-width:620px){
+ #home h1{font-size:26px}#home .actions{display:grid;grid-template-columns:1fr 1fr}
+ #home button{padding:12px 4px;justify-content:center;font-size:14px;gap:4px}
+ #home .plain{grid-column:span 2}
+ #filters button,#filters select,.tools button,.tools select{font-size:16px;padding:8px}
+ #filters select{flex:auto}
+ .row{grid-template-columns:34px minmax(0,1fr)}.row .category{display:none}
+ #details .pair{grid-template-columns:minmax(0,1fr) 100px;gap:8px}
+ #editor h2{font-size:20px}
+ #toolsRight{margin:0}
+ .tools{gap:4px}
+ #editLayout.memo textarea{padding:12px}
+ #title,#group{padding:8px}
+ #shelf select{flex-basis:100%}
+ #pagebar{gap:4px}
+}
 </style>
 </head>
 <body><main>
@@ -73,13 +182,16 @@ footer{padding:20px 0 36px;border-top:1px solid var(--line)}
 <p id="state" role="status"></p>
 <section id="home">
 <div>
-<h1>書類の文字起こし</h1>
-<p>書類の写真を、検索できるテキストに。タイトルを忘れても、本文に出てきた言葉で探せます。</p>
+<h1>書類とノート</h1>
+<p>書類を読み取ったら、メモと一緒にホワイトボードに並べてみましょう。</p>
 <div class="actions">
-<button class="primary" id="pick">画像を選ぶ</button><button class="plain" id="sample">見本で試す</button>
+<button class="primary" id="pick">画像を選ぶ</button>
+<button id="memo">メモを書く</button>
+<button id="note">手書きノート</button>
+<button id="board">ホワイトボード</button>
+<button class="plain" id="sample">見本で試す</button>
 <input hidden type="file" accept="image/jpeg,image/png,image/webp" id="file">
-</div>
-</div>
+</div></div>
 <svg class="still" viewBox="0 0 520 328" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
 <defs>
  <pattern id="screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".83" fill="currentColor" stroke="none"/></pattern>
@@ -126,24 +238,62 @@ footer{padding:20px 0 36px;border-top:1px solid var(--line)}
 </svg>
 </section>
 <section id="editor" hidden>
-<div class="line"><h2>読み取り内容の確認</h2><button id="cancel">閉じる</button></div>
-<div class="split">
-<div class="photo"><img id="preview" alt="取り込んだ画像"></div>
+<div class="line"><h2 id="heading">読み取り内容の確認</h2><div class="actions"><button id="cancel">閉じる</button><button form="fields" id="quickSave" class="primary" hidden>保存</button></div></div>
 <form id="fields" autocomplete="off">
-<label>タイトル<input id="title" required maxlength="120" spellcheck="false"></label>
-
+<div id="editLayout">
+<div class="photo" id="photo"><img id="preview" alt="取り込んだ画像"></div>
+<div id="details">
+<div class="pair">
+<label>タイトル<input id="title" maxlength="120" spellcheck="false"></label>
 <label>分類<select id="group"><option>未分類</option><option>仕事</option><option>本・資料</option><option>暮らし</option><option>その他</option></select></label>
-<label>本文<textarea id="body" rows="7" spellcheck="false" maxlength="50000"></textarea></label>
-<small>画像と照らし合わせ、読み間違いがあれば直してください。</small>
-<div class="actions"><button class="primary" id="save">この端末に保存</button><button type="button" class="plain" id="remove">削除</button></div>
-</form>
-</div></section>
+</div>
+<div id="templates" class="bar" hidden>ひな形<button type="button" id="meeting">打ち合わせ</button><button type="button" id="tasks">やること</button></div>
+<label id="words"><span id="bodyLabel">本文</span><textarea id="body" rows="7" spellcheck="false" maxlength="50000"></textarea></label>
+<small id="badge">画像と照らし合わせ、読み間違いがあれば直してください。</small>
+<div id="desk" hidden>
+<div class="tools">
+<button type="button" id="pen">ペン</button>
+<select id="color" aria-label="インクの色"><option value="#17584d">緑</option><option value="#cf4b23">朱</option><option value="#28568a">青</option><option value="#192925">黒</option></select>
+<select id="width" aria-label="線の太さ"><option value="2">細</option><option value="4" selected>中</option><option value="8">太</option></select>
+<button type="button" id="eraser">消しゴム</button>
+<button type="button" id="undo">戻す</button><button type="button" id="redo">やり直す</button>
+<button type="button" id="pan">移動</button><button type="button" id="fit">全体表示</button>
+<button type="button" id="toolsRight">付箋を貼る</button>
+<button type="button" id="insert">資料を貼る</button>
+<select id="paper" aria-label="用紙"><option value="dots">ドット</option><option value="rules">横罫</option><option value="white">無地</option></select>
+</div>
+<div class="bar" id="shelf" hidden>
+<select id="source" aria-label="ライブラリから選択"></select><button type="button" id="attach">ボードに追加</button>
+</div>
+<div id="viewport" tabindex="0" aria-label="用紙。移動ボタンで表示位置を調整できます"><div id="surface">
+<div id="sheet"><canvas id="ink" width="2000" height="1240" aria-label="手書き用紙"></canvas><div id="cards"></div></div>
+</div></div>
+<div id="pagebar" class="bar">
+<button type="button" id="back">前へ</button><span id="number"></span><button type="button" id="next">次へ</button>
+<button type="button" id="addPage">ページを追加</button>
+</div>
+</div>
+</div></div>
+<div class="actions" id="savebar">
+<button type="button" class="plain" id="remove">削除</button>
+<button class="primary" id="save">この端末に保存</button>
+</div></form></section>
 <section id="archive">
-<div class="line"><h2>保存した書類 <small id="count" role="status"></small></h2>
-<input type="search" id="find" maxlength="100" placeholder="タイトル・本文・分類で検索" aria-label="保存したデータを検索" autocomplete="off" spellcheck="false"></div>
+<div class="line"><h2>ライブラリ <small id="count" role="status"></small></h2>
+<input type="search" id="find" maxlength="100" placeholder="タイトル・本文・付箋・分類で検索" aria-label="保存したデータを検索" autocomplete="off" spellcheck="false"></div>
+<div id="filters">
+<button data-kind="">すべて</button><button data-kind="scan">書類</button><button data-kind="memo">メモ</button>
+<button data-kind="note">ノート</button><button data-kind="board">ボード</button>
+<button id="stars" aria-pressed="false">お気に入り</button>
+<select id="category" aria-label="分類で絞り込む"><option value="">すべての分類</option></select>
+<select id="order" aria-label="並び順"><option value="new">新しい順</option><option value="old">古い順</option><option value="name">タイトル順</option></select>
+</div>
 <div id="list"></div>
-<p id="empty">「見本で試す」から、架空の書類を読み取れます。</p>
+<button id="more" hidden>続きを表示</button>
+<p id="empty">「見本で試す」から、架空の納品案内を読み取れます。</p>
 </section>
+<dialog id="reader"><div class="line"><h2 id="readTitle"></h2><button id="dismiss">閉じる</button></div>
+<p id="readBody"></p><div id="readPages"></div></dialog>
 <footer>画像と入力内容はこのブラウザに保存します。同期やバックアップはありません。大切な原本は別に保管してください。</footer>
 <noscript>このアプリを使用するにはJavaScriptが必要です。</noscript>
 </main>

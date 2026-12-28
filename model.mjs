@@ -13,5 +13,31 @@ export function guess(raw) {
 export function matches(doc,query) {
   const q=normalize(query)
   if(!q)return true
-  return [doc.title,doc.body,doc.group].some(v=>normalize(v).includes(q))
+  return [doc.title,doc.body,doc.group,...(doc.cards||[]).map(c=>c.text||"")].some(v=>normalize(v).includes(q))
+}
+
+export function kindOf(record) {
+  return record.kind || 'scan'
+}
+
+export function selectEntries(records,{kind='',query='',group='',star=false,order='new'}) {
+  const result=records.filter(item=>
+    (!kind || kindOf(item)===kind) && (!star || item.star) &&
+    (!group || item.group===group) && matches(item,query))
+  return result.sort((a,b)=>order==='name' ? a.title.localeCompare(b.title,'ja')
+    : order==='old' ? a.changed-b.changed : b.changed-a.changed)
+}
+
+// Coordinates are in a 1000 × 620 drawing area. Cards are 264 × 166.
+export function cardPosition(x,y) {
+  return {x:Math.min(736,Math.max(0,x)),y:Math.min(454,Math.max(0,y))}
+}
+
+export function touching(points,[x,y]) {
+  return points.some(([ax,ay],i)=>{
+    const [bx,by]=points[i+1]||points[i]
+    const dx=bx-ax,dy=by-ay
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)))
+    return Math.hypot(ax+t*dx-x,ay+t*dy-y)<=12
+  })
 }

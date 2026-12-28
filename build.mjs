@@ -10,7 +10,7 @@ const resources = {
   eng: base64('@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz')
 }
 const script = [dep('tesseract.js/dist/tesseract.min.js'), 'const resources='+JSON.stringify(resources),
- text('model.mjs').replaceAll('export function','function'),text('app.js')].join('\n;\n')
+ text('model.mjs').replaceAll('export function','function'),text('desk.js'),text('app.js')].join('\n;\n')
 if (/<\\?\/script/i.test(script)) throw Error('Invalid embedded script')
 const hash=createHash('sha256').update(script).digest('base64')
 const output=text('template.html').replace('SCRIPT_HASH',hash).replace('/* CODE */',()=>script)
