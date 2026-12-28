@@ -4,7 +4,7 @@
 
 **画像の読み取りから検索まで、端末のブラウザ内で動く単独版です。** アカウント登録やAPIキーは不要です。
 
-[![スナップOCRの操作動画を見る](docs/cover.png)](docs/demo.mp4)
+https://github.com/user-attachments/assets/6a648058-9563-4001-bdaa-855b6b0c1353
 
 [30秒の操作動画（MP4）](https://raw.githubusercontent.com/Go-kurupa/snap-ocr-local/main/docs/demo.mp4)　·　[日本語字幕（SRT）](docs/demo.ja.srt)
 
